@@ -11,18 +11,28 @@ public class Administrador extends Usuario {
 
     public Administrador(){}
 
-    public Administrador(String id, String nome, String login, String senha, int nivelAcesso, String departamento) {
+    public Administrador(String nome, String login, String senha, int nivelAcesso, String departamento) {
         super(nome, login, senha);
         this.nivelAcesso = nivelAcesso;
         this.departamento = departamento;
+    }
+
+    public Administrador(String nome, String login, String senha) {
+        this(nome, login, senha, 1, "Geral");
+    }
+
+    /** @deprecated Usar construtor sem ID (gerado automaticamente pelo JPA). */
+    @Deprecated(forRemoval = true)
+    public Administrador(String id, String nome, String login, String senha, int nivelAcesso, String departamento) {
+        this(nome, login, senha, nivelAcesso, departamento);
         //Legado
         setId(id);
     }
 
+    /** @deprecated Usar construtor sem ID (gerado automaticamente pelo JPA). */
+    @Deprecated(forRemoval = true)
     public Administrador(String id, String nome, String login, String senha) {
-        super(nome, login, senha);
-        this.nivelAcesso = 1;
-        this.departamento = "Geral";
+        this(nome, login, senha);
         //Legado
         setId(id);
     }
