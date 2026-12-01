@@ -14,12 +14,17 @@ public class Cliente extends Usuario {
         super();
     }
 
-
-    public Cliente(String id, String nome, String login, String senha) {
+    public Cliente(String nome, String login, String senha) {
         super(nome, login, senha);
         this.inadimplente = false;
         this.historico = false;
-        //Legado
+    }
+
+    /** @deprecated usar construtor sem id (gerado automaticamente pelo JPA). */
+    @Deprecated(forRemoval = true)
+    public Cliente(String id, String nome, String login, String senha) {
+        this(nome, login, senha);
+        //legado
         setId(id);
     }
 

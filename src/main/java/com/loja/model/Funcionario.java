@@ -9,12 +9,18 @@ public class Funcionario extends Usuario {
     private String cargo;
     private boolean historico;
 
-    protected Funcionario(){}
+    public Funcionario(){}
 
-    public Funcionario(String id, String nome, String login, String senha, String cargo) {
+    public Funcionario(String nome, String login, String senha, String cargo) {
         super(nome, login, senha);
         this.cargo = cargo;
         this.historico = false;
+    }
+
+    /** @deprecated Usar construtor sem ID (gerado automaticamente pelo JPA). */
+    @Deprecated(forRemoval = true)
+    public Funcionario(String id, String nome, String login, String senha, String cargo) {
+        this(nome, login, senha, cargo);
         //Legado
         setId(id);
     }
