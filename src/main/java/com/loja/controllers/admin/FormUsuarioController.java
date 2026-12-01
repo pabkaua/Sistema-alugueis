@@ -1,6 +1,5 @@
 package com.loja.controllers.admin;
 
-import com.loja.controllers.Alerta;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -122,18 +121,16 @@ public class FormUsuarioController {
         boolean isAtivo = STATUS_ATIVO.equals(campoSituacao.getValue());
 
         if (usuarioEditando == null) {
-            String novoId = gerarNovoId();
-
             if ("ADMINISTRADOR".equals(perfil)) {
-                Administrador novoAdm = new Administrador(novoId, nome, login, senha);
+                Administrador novoAdm = new Administrador(nome, login, senha);
                 novoAdm.setAtivo(isAtivo);
                 facade.cadastrarAdm(novoAdm);
             } else if ("FUNCIONARIO".equals(perfil)) {
-                Funcionario novoFunc = new Funcionario(novoId, nome, login, senha, "Atendente");
+                Funcionario novoFunc = new Funcionario(nome, login, senha, "Atendente");
                 novoFunc.setAtivo(isAtivo);
                 facade.cadastrarFuncionario(novoFunc);
             } else if ("CLIENTE".equals(perfil)) {
-                Cliente novoCliente = new Cliente(novoId, nome, login, senha);
+                Cliente novoCliente = new Cliente(nome, login, senha);
                 novoCliente.setAtivo(isAtivo);
                 facade.cadastrarCliente(novoCliente);
             }
@@ -141,34 +138,12 @@ public class FormUsuarioController {
             // Mantém a senha antiga caso o campo fique em branco
             String senhaFinal = (senha != null && !senha.isEmpty()) ? senha : usuarioEditando.getSenha();
 
-            // Verifica se o perfil foi alterado
-            if (!usuarioEditando.getPerfil().equalsIgnoreCase(perfil)) {
-                Usuario usuarioConvertido = null;
-                String idOriginal = usuarioEditando.getId();
+            usuarioEditando.setNome(nome);
+            usuarioEditando.setLogin(login); // Permite a edição do login
+            usuarioEditando.setSenha(senhaFinal);
+            usuarioEditando.setAtivo(isAtivo);
 
-                // Recria o objeto com a nova classe, aplicando o novo login e mantendo o ID
-                if ("ADMINISTRADOR".equals(perfil)) {
-                    usuarioConvertido = new Administrador(idOriginal, nome, login, senhaFinal);
-                    usuarioConvertido.setAtivo(isAtivo);
-                } else if ("FUNCIONARIO".equals(perfil)) {
-                    usuarioConvertido = new Funcionario(idOriginal, nome, login, senhaFinal, "Atendente");
-                    usuarioConvertido.setAtivo(isAtivo);
-                } else if ("CLIENTE".equals(perfil)) {
-                    usuarioConvertido = new Cliente(idOriginal, nome, login, senhaFinal);
-                    usuarioConvertido.setAtivo(isAtivo);
-                }
-
-                facade.atualizarUsuario(idOriginal, usuarioConvertido);
-
-            } else {
-                // Se o perfil não mudou, apenas atualiza os atributos normalmente
-                usuarioEditando.setNome(nome);
-                usuarioEditando.setLogin(login); // Permite a edição do login
-                usuarioEditando.setSenha(senhaFinal);
-                usuarioEditando.setAtivo(isAtivo);
-
-                facade.atualizarUsuario(usuarioEditando.getId(), usuarioEditando);
-            }
+            facade.atualizarUsuario(usuarioEditando.getId(), usuarioEditando);
         }
     }
 
@@ -180,22 +155,5 @@ public class FormUsuarioController {
     private void fecharJanela() {
         Stage stage = (Stage) campoNome.getScene().getWindow();
         stage.close();
-    }
-
-    private String gerarNovoId(){
-        int maxNumero = 0;
-        for (Usuario u : facade.listarUsuario().values()){
-            if(u.getId() != null && u.getId().toUpperCase().startsWith("USR")){
-                try {
-                    int numero = Integer.parseInt(u.getId().substring(3));
-                    if (numero > maxNumero){
-                        maxNumero = numero;
-                    }
-                } catch (NumberFormatException ignored){
-                    Alerta.exibirAlertaAviso("Houve um erro ao gerar o ID do usuário");
-                }
-            }
-        }
-        return String.format("USR%03d", maxNumero + 1);
     }
 }
