@@ -1,17 +1,16 @@
+
 package com.loja.controllers.admin;
 
 import com.loja.model.Categoria;
 import com.loja.padraofacade.interfaces.ILojaFacade;
 import javafx.beans.property.BooleanProperty;
-import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleBooleanProperty;
-import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.KeyCode;
@@ -27,7 +26,6 @@ public class GerenciarCategoriasController {
     @FXML private TextField campoBusca;
     @FXML private TableColumn<Categoria, String> colunaID;
     @FXML private TableColumn<Categoria, String> colunaNome;
-    @FXML private TableColumn<Categoria, Void> colunaSelecionar;
     @FXML private ComboBox<String> listaColuna;
     @FXML private TableView<Categoria> tabela;
 
@@ -35,8 +33,6 @@ public class GerenciarCategoriasController {
 
     private final ObservableList<Categoria> dados = FXCollections.observableArrayList();
     private FilteredList<Categoria> filtrados;
-
-    private final ObjectProperty<Categoria> selecionada = new SimpleObjectProperty<>();
 
     private final BooleanProperty modoEdicao = new SimpleBooleanProperty(false);
     private Categoria emEdicao;
@@ -51,41 +47,21 @@ public class GerenciarCategoriasController {
         colunaNome.setCellValueFactory(new PropertyValueFactory<>("nome"));
 
         filtrados = new FilteredList<>(dados, c -> true);
-        tabela.setItems(filtrados);
-        tabela.setPlaceholder(new javafx.scene.control.Label("Não há conteúdo na tabela"));
+
+        SortedList<Categoria> listaOrdenada = new SortedList<>(filtrados);
+        listaOrdenada.comparatorProperty().bind(tabela.comparatorProperty());
+
+        tabela.setItems(listaOrdenada);
+        tabela.setPlaceholder(new Label("Nenhuma categoria encontrada."));
     }
 
-    private void configurarColunaSelecionar() {
-        colunaSelecionar.setSortable(false);
-        colunaSelecionar.setCellFactory(coluna -> new TableCell<>() {
-            private final CheckBox checkBox = new CheckBox();
+    private void configurarSelecao() {
+        tabela.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
 
-            {
-                setAlignment(Pos.CENTER);
-                checkBox.setOnAction(e -> {
-                    Categoria categoria = getTableRow().getItem();
-                    selecionada.set(checkBox.isSelected() ? categoria : null);
-                });
-            }
-
-            @Override
-            protected void updateItem(Void item, boolean empty) {
-                super.updateItem(item, empty);
-                Categoria categoria = getTableRow() == null ? null : getTableRow().getItem();
-                if (empty || categoria == null) {
-                    setGraphic(null);
-                } else {
-                    checkBox.setSelected(categoria == selecionada.get());
-                    setGraphic(checkBox);
-                }
-            }
-        });
-
-        selecionada.addListener((obs, anterior, nova) -> {
+        tabela.getSelectionModel().selectedItemProperty().addListener((obs, anterior, nova) -> {
             if (modoEdicao.get() && nova != emEdicao) {
                 limparFormulario();
             }
-            tabela.refresh();
         });
     }
 
@@ -99,22 +75,18 @@ public class GerenciarCategoriasController {
     }
 
     private void configurarBotoesDeAcao() {
-        botaoCateAdd.setOnAction(this::adicionar);
-        botaoEditar.setOnAction(this::editar);
+        botaoEditar.disableProperty().bind(
+                tabela.getSelectionModel().selectedItemProperty().isNull().or(modoEdicao)
+        );
 
-        var mostrar = selecionada.isNotNull().and(modoEdicao.not());
-
-        botaoEditar.visibleProperty().bind(mostrar);
-        botaoEditar.managedProperty().bind(mostrar);
-        botaoExcluir.visibleProperty().bind(mostrar);
-        botaoExcluir.managedProperty().bind(mostrar);
+        botaoExcluir.disableProperty().bind(
+                tabela.getSelectionModel().selectedItemProperty().isNull().or(modoEdicao)
+        );
     }
 
     private void configurarTeclado() {
-
         nomeCategoria.setOnAction(e -> confirmar());
         idCategoria.setOnAction(e -> confirmar());
-
 
         nomeCategoria.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.ESCAPE && modoEdicao.get()) {
@@ -122,7 +94,6 @@ public class GerenciarCategoriasController {
             }
         });
     }
-
 
     private void confirmar() {
         if (modoEdicao.get()) {
@@ -161,17 +132,23 @@ public class GerenciarCategoriasController {
             return;
         }
 
-        String nomeAntigo = emEdicao.getNome();
+        Categoria categoria = emEdicao;
+        if (categoria == null) return;
+
+        String nomeAntigo = categoria.getNome();
+
         try {
-            emEdicao.setNome(novoNome);
-            facade.atualizarCategoria(emEdicao);
-            recarregarTabela();
-            mostrarInfo("Categoria atualizada!");
-            voltarAoEstadoInicial();
+            categoria.setNome(novoNome);
+            facade.atualizarCategoria(categoria);
         } catch (RuntimeException e) {
-            emEdicao.setNome(nomeAntigo);
+            categoria.setNome(nomeAntigo);
             mostrarErro(e.getMessage());
+            return;
         }
+
+        voltarAoEstadoInicial();
+        recarregarTabela();
+        mostrarInfo("Categoria atualizada!");
     }
 
     private void aplicarFiltro() {
@@ -180,6 +157,7 @@ public class GerenciarCategoriasController {
 
         filtrados.setPredicate(c -> {
             if (texto.isEmpty()) return true;
+
             return switch (coluna) {
                 case "ID" -> contem(c.getId(), texto);
                 case "Nome" -> contem(c.getNome(), texto);
@@ -194,6 +172,7 @@ public class GerenciarCategoriasController {
 
     private void recarregarTabela() {
         if (facade == null) return;
+
         dados.setAll(facade.listarCategoria().values());
         tabela.refresh();
     }
@@ -209,7 +188,7 @@ public class GerenciarCategoriasController {
 
     private void voltarAoEstadoInicial() {
         limparFormulario();
-        selecionada.set(null);
+        tabela.getSelectionModel().clearSelection();
         idCategoria.requestFocus();
     }
 
@@ -225,7 +204,6 @@ public class GerenciarCategoriasController {
         alerta.showAndWait();
     }
 
-
     @FXML
     void adicionar(ActionEvent event) {
         confirmar();
@@ -233,12 +211,13 @@ public class GerenciarCategoriasController {
 
     @FXML
     void editar(ActionEvent event) {
-        emEdicao = selecionada.get();
+        emEdicao = tabela.getSelectionModel().getSelectedItem();
+
         if (emEdicao == null) return;
 
         modoEdicao.set(true);
         idCategoria.setText(emEdicao.getId());
-        idCategoria.setDisable(true); // ID não pode mudar
+        idCategoria.setDisable(true);
         nomeCategoria.setText(emEdicao.getNome());
         botaoCateAdd.setText("Salvar");
 
@@ -248,12 +227,14 @@ public class GerenciarCategoriasController {
 
     @FXML
     void excluir(ActionEvent event) {
-        Categoria categoria = selecionada.get();
+        Categoria categoria = tabela.getSelectionModel().getSelectedItem();
+
         if (categoria == null) return;
 
         Alert confirmacao = new Alert(Alert.AlertType.CONFIRMATION,
                 "Deseja excluir a categoria \"" + categoria.getNome() + "\" (ID " + categoria.getId() + ")?",
                 ButtonType.OK, ButtonType.CANCEL);
+
         confirmacao.setHeaderText(null);
         confirmacao.setTitle("Excluir categoria");
 
@@ -279,15 +260,13 @@ public class GerenciarCategoriasController {
         aplicarFiltro();
     }
 
-
     @FXML
     public void initialize() {
         configurarColunas();
-        configurarColunaSelecionar();
+        configurarSelecao();
         configurarBusca();
         configurarBotoesDeAcao();
         configurarTeclado();
         voltarAoEstadoInicial();
     }
-
 }
