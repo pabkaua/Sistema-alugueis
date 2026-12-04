@@ -9,7 +9,6 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
@@ -107,8 +106,7 @@ public class LoginController {
 
             Stage stage = (Stage) botaoEntrar.getScene().getWindow();
             stage.setTitle(titulo);
-            stage.setScene(new Scene(tela));
-            stage.centerOnScreen();
+            stage.getScene().setRoot(tela);
 
             return loader;
         } catch (IOException e) {
