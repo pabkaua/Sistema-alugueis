@@ -13,7 +13,7 @@
 <?import javafx.scene.paint.Stop?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="1080.0" prefWidth="1920.0" stylesheets="@../../css/sidebar.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.loja.controllers.SidebarAdminController">
+<BorderPane maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="0.0" minWidth="0.0" prefHeight="1080.0" prefWidth="1920.0" stylesheets="@../../css/sidebar.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.loja.controllers.SidebarAdminController">
    <left>
       <ScrollPane fitToHeight="true" fitToWidth="true" hbarPolicy="NEVER" style="-fx-background: transparent; -fx-background-color: transparent; -fx-border-width: 0; -fx-background-insets: 0; -fx-padding: 0;" vbarPolicy="NEVER" BorderPane.alignment="CENTER">
          <content>
@@ -72,10 +72,6 @@
       </ScrollPane>
    </left>
    <center>
-      <ScrollPane fitToHeight="true" fitToWidth="true" hbarPolicy="NEVER" minHeight="0.0" minWidth="0.0" style="-fx-background-color: #181721; -fx-background: transparent;" BorderPane.alignment="CENTER">
-         <content>
-            <StackPane fx:id="conteudo" styleClass="content-area" />
-         </content>
-      </ScrollPane>
+      <StackPane fx:id="conteudo" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="0.0" minWidth="0.0" styleClass="content-area" BorderPane.alignment="CENTER" />
    </center>
 </BorderPane>
