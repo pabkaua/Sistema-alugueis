@@ -10,7 +10,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="-Infinity" prefHeight="1080.0" prefWidth="1500.0" spacing="24.0" style="-fx-background-color: #0e0d12;" stylesheets="@../../css/telas.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.loja.controllers.admin.GerenciarItensController">
+<VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="0.0" minWidth="0.0" prefHeight="1080.0" prefWidth="1500.0" spacing="20.0" style="-fx-background-color: #0e0d12;" stylesheets="@../../css/telas.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.loja.controllers.admin.GerenciarItensController">
     <children>
         <HBox prefHeight="48.0" spacing="12.0">
             <children>
@@ -23,7 +23,11 @@
                 <Button fx:id="btnAdminNovo" mnemonicParsing="false" onAction="#acaoAdicionar" prefHeight="44.0" prefWidth="120.0" style="-fx-background-color: #3b0764; -fx-background-radius: 8; -fx-cursor: hand; -fx-font-weight: bold;" text="+ Novo" textFill="WHITE" />
             </children>
         </HBox>
-        <TableView fx:id="adminTabelaItens" maxWidth="1.7976931348623157E308" prefHeight="200.0" prefWidth="200.0" VBox.vgrow="ALWAYS">
+        <TableView fx:id="adminTabelaItens"
+                   maxHeight="1.7976931348623157E308"
+                   maxWidth="1.7976931348623157E308"
+                   minHeight="150.0"
+                   VBox.vgrow="ALWAYS">
             <columns>
                 <TableColumn fx:id="adminColunaId" prefWidth="120.0" text="ID" />
                 <TableColumn fx:id="adminColunaNome" prefWidth="400.0" text="Nome" />
@@ -45,6 +49,6 @@
         </HBox>
     </children>
     <padding>
-        <Insets bottom="60.0" left="80.0" right="80.0" top="60.0" />
+        <Insets bottom="40.0" left="40.0" right="40.0" top="40.0" />
     </padding>
 </VBox>
