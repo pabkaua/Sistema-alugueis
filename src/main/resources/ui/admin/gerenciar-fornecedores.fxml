@@ -18,7 +18,6 @@
         <Insets bottom="40.0" left="40.0" right="40.0" top="40.0" />
     </padding>
     <children>
-
         <HBox alignment="CENTER_LEFT" spacing="12.0">
             <children>
                 <Label minWidth="-Infinity" text="Fornecedores" textFill="WHITE">
@@ -30,8 +29,6 @@
                 <Button fx:id="botaoNovoForne" minWidth="-Infinity" mnemonicParsing="false" onAction="#novoFornecedor" prefHeight="44.0" prefWidth="160.0" style="-fx-background-color: #3b0764; -fx-background-radius: 8; -fx-cursor: hand; -fx-font-weight: bold;" text="+ Novo" textFill="WHITE" />
             </children>
         </HBox>
-
-
         <HBox alignment="CENTER_LEFT" spacing="12.0">
             <children>
                 <ComboBox fx:id="listaColuna" minWidth="120.0" prefHeight="44.0" prefWidth="180.0" promptText="COLUNA" />
@@ -39,21 +36,10 @@
                 <Button fx:id="botaoBuscar" minWidth="-Infinity" mnemonicParsing="false" onAction="#buscar" prefHeight="44.0" prefWidth="120.0" style="-fx-background-color: #3b0764; -fx-background-radius: 8; -fx-cursor: hand; -fx-font-weight: bold;" text="Buscar" textFill="WHITE" />
             </children>
         </HBox>
-
-
-        <HBox alignment="CENTER_RIGHT" minHeight="44.0" spacing="10.0">
-            <children>
-                <Button fx:id="botaoEditar" minWidth="-Infinity" mnemonicParsing="false" onAction="#editar" opacity="0.88" prefHeight="44.0" prefWidth="120.0" style="-fx-background-color: #ffffff; -fx-border-color: #3b0764; -fx-border-radius: 8; -fx-border-width: 1; -fx-background-radius: 8; -fx-cursor: hand; -fx-font-weight: bold;" text="Editar" textFill="#3b0764" visible="false" />
-                <Button fx:id="botaoExcluir" minWidth="-Infinity" mnemonicParsing="false" onAction="#excluir" opacity="0.73" prefHeight="44.0" prefWidth="120.0" style="-fx-background-color: red; -fx-background-radius: 8; -fx-cursor: hand; -fx-font-weight: bold;" text="Excluir" textFill="WHITE" visible="false" />
-            </children>
-        </HBox>
-
-
         <TableView fx:id="tabela" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="150.0" VBox.vgrow="ALWAYS">
             <columns>
-                <TableColumn fx:id="colunaSelecionar" maxWidth="140.0" minWidth="80.0" prefWidth="107.0" text="Selecionar" />
                 <TableColumn fx:id="colunaID" minWidth="60.0" prefWidth="182.0" text="ID" />
-                <TableColumn fx:id="colunaNome" minWidth="150.0" prefWidth="400.0" text="Nome" />
+                <TableColumn fx:id="colunaNome" minWidth="150.0" prefWidth="507.0" text="Nome" />
                 <TableColumn fx:id="colunaCNPJ" minWidth="140.0" prefWidth="250.0" text="CNPJ" />
                 <TableColumn fx:id="colunaTelefone" minWidth="120.0" prefWidth="250.0" text="Telefone" />
             </columns>
@@ -61,6 +47,12 @@
                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
             </columnResizePolicy>
         </TableView>
+        <HBox alignment="CENTER_RIGHT" prefHeight="48.0" spacing="12.0">
+            <children>
+                <Button fx:id="botaoEditar" mnemonicParsing="false" onAction="#editar" prefHeight="44.0" prefWidth="120.0" style="-fx-background-color: #3b0764; -fx-background-radius: 8; -fx-cursor: hand; -fx-font-weight: bold;" text="Editar" textFill="WHITE" />
+                <Button fx:id="botaoExcluir" mnemonicParsing="false" onAction="#excluir" prefHeight="44.0" prefWidth="120.0" style="-fx-background-color: #3b0764; -fx-background-radius: 8; -fx-cursor: hand; -fx-font-weight: bold;" text="Excluir" textFill="WHITE" />
+            </children>
+        </HBox>
     </children>
     <stylesheets>
         <URL value="@../../css/telas.css" />
