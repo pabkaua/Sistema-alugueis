@@ -14,9 +14,9 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-
 
 import java.net.URL;
 import java.io.IOException;
@@ -41,11 +41,28 @@ public class SidebarAdminController extends SidebarBaseController {
 
     @FXML
     public void initialize() {
-        submenuAdminRelatorios.managedProperty().bind(submenuAdminRelatorios.visibleProperty());
+        submenuAdminRelatorios.managedProperty().bind(
+                submenuAdminRelatorios.visibleProperty()
+        );
     }
 
     public void setContexto(ILojaFacade facade) {
         super.setFacade(facade);
+    }
+
+    // Padroniza o dimensionamento das telas administrativas
+    private void carregarTelaResponsiva(Node tela) {
+
+        if (tela instanceof Region region) {
+            region.setMinSize(0, 0);
+            region.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+            region.setPrefSize(
+                    Region.USE_COMPUTED_SIZE,
+                    Region.USE_COMPUTED_SIZE
+            );
+        }
+
+        conteudo.getChildren().setAll(tela);
     }
 
     @FXML
@@ -73,7 +90,8 @@ public class SidebarAdminController extends SidebarBaseController {
             FXMLLoader loader = new FXMLLoader(url);
             Node tela = loader.load();
 
-            conteudo.getChildren().setAll(tela);
+            carregarTelaResponsiva(tela);
+
         } catch (IOException e) {
             Alerta.exibirAlertaErro("Erro de navegação", e.getMessage());
         }
@@ -82,38 +100,44 @@ public class SidebarAdminController extends SidebarBaseController {
     @FXML
     void navegarGerenciarUsuarios(ActionEvent event) {
         try {
-            java.net.URL url = getClass().getResource("/ui/admin/gerenciar-usuarios.fxml");
+            URL url = getClass().getResource("/ui/admin/gerenciar-usuarios.fxml");
+
             if (url == null) {
-                Alerta.exibirAlertaErro("Erro: 404 Not Found", " Arquivo gerenciar-usuarios.fxml não encontrado");
+                Alerta.exibirAlertaErro("Erro: 404 Not Found", "Arquivo gerenciar-usuarios.fxml não encontrado");
                 return;
             }
 
-            javafx.fxml.FXMLLoader loader = new javafx.fxml.FXMLLoader(url);
-            javafx.scene.Node tela = loader.load();
+            FXMLLoader loader = new FXMLLoader(url);
+            Node tela = loader.load();
 
             GerenciarUsuariosController controller = loader.getController();
             controller.setContexto(super.getFacade());
-            conteudo.getChildren().setAll(tela);
+
+            carregarTelaResponsiva(tela);
+
         } catch (IOException e) {
-            Alerta.exibirAlertaErro("Erro de carregamento", "Erro ao carregar a tela de usuarios");
+            Alerta.exibirAlertaErro("Erro de carregamento", "Erro ao carregar a tela de usuários");
         }
     }
 
     @FXML
     void navegarGerenciarItens(ActionEvent event) {
         try {
-            java.net.URL url = getClass().getResource("/ui/admin/gerenciar-itens.fxml");
+            URL url = getClass().getResource("/ui/admin/gerenciar-itens.fxml");
+
             if (url == null) {
-                Alerta.exibirAlertaErro("Erro: 404 Not Found", " Arquivo gerenciar-itens.fxml não encontrado");
+                Alerta.exibirAlertaErro("Erro: 404 Not Found", "Arquivo gerenciar-itens.fxml não encontrado");
                 return;
             }
 
-            javafx.fxml.FXMLLoader loader = new javafx.fxml.FXMLLoader(url);
-            javafx.scene.Node tela = loader.load();
+            FXMLLoader loader = new FXMLLoader(url);
+            Node tela = loader.load();
 
             GerenciarItensController controller = loader.getController();
             controller.setContexto(super.getFacade(), conteudo);
-            conteudo.getChildren().setAll(tela);
+
+            carregarTelaResponsiva(tela);
+
         } catch (IOException e) {
             Alerta.exibirAlertaErro("Erro de carregamento", "Erro ao carregar a tela de itens");
         }
@@ -122,18 +146,21 @@ public class SidebarAdminController extends SidebarBaseController {
     @FXML
     void navegarGerenciarCategorias(ActionEvent event) {
         try {
-            java.net.URL url = getClass().getResource("/ui/admin/gerenciar-categorias.fxml");
+            URL url = getClass().getResource("/ui/admin/gerenciar-categorias.fxml");
+
             if (url == null) {
-                Alerta.exibirAlertaErro("Erro: 404 Not Found", " Arquivo gerenciar-categorias.fxml não encontrado");
+                Alerta.exibirAlertaErro("Erro: 404 Not Found", "Arquivo gerenciar-categorias.fxml não encontrado");
                 return;
             }
 
-            javafx.fxml.FXMLLoader loader = new javafx.fxml.FXMLLoader(url);
-            javafx.scene.Node tela = loader.load();
+            FXMLLoader loader = new FXMLLoader(url);
+            Node tela = loader.load();
 
             GerenciarCategoriasController controller = loader.getController();
             controller.setFacade(super.getFacade());
-            conteudo.getChildren().setAll(tela);
+
+            carregarTelaResponsiva(tela);
+
         } catch (IOException e) {
             Alerta.exibirAlertaErro("Erro de carregamento", "Erro ao carregar a tela de categorias");
         }
@@ -142,21 +169,23 @@ public class SidebarAdminController extends SidebarBaseController {
     @FXML
     void navegarGerenciarFornecedores(ActionEvent event) {
         try {
-            java.net.URL url = getClass().getResource("/ui/admin/gerenciar-fornecedores.fxml");
+            URL url = getClass().getResource("/ui/admin/gerenciar-fornecedores.fxml");
+
             if (url == null) {
-                Alerta.exibirAlertaErro("Erro: 404 Not Found", " Arquivo gerenciar-categorias.fxml não encontrado");
+                Alerta.exibirAlertaErro("Erro: 404 Not Found", "Arquivo gerenciar-fornecedores.fxml não encontrado");
                 return;
             }
 
-            javafx.fxml.FXMLLoader loader = new javafx.fxml.FXMLLoader(url);
-            javafx.scene.Node tela = loader.load();
-
+            FXMLLoader loader = new FXMLLoader(url);
+            Node tela = loader.load();
 
             GerenciarFornecedoresController controller = loader.getController();
             controller.setFacade(super.getFacade());
-            conteudo.getChildren().setAll(tela);
+
+            carregarTelaResponsiva(tela);
+
         } catch (IOException e) {
-            Alerta.exibirAlertaErro("Erro de carregamento", "Erro ao carregar a tela de itens");
+            Alerta.exibirAlertaErro("Erro de carregamento", "Erro ao carregar a tela de fornecedores");
         }
     }
 
@@ -164,6 +193,7 @@ public class SidebarAdminController extends SidebarBaseController {
     void navegarRelatorioItensDisponiveis(ActionEvent event) {
         try {
             URL url = getClass().getResource("/ui/funcionario/itens-disponiveis.fxml");
+
             if (url == null) {
                 Alerta.exibirAlertaErro("Erro de navegação", "O arquivo itens-disponiveis.fxml não foi localizado.");
                 return;
@@ -174,7 +204,9 @@ public class SidebarAdminController extends SidebarBaseController {
 
             ItensDisponiveisController controller = loader.getController();
             controller.setDados(super.getFacade());
-            conteudo.getChildren().setAll(tela);
+
+            carregarTelaResponsiva(tela);
+
         } catch (IOException e) {
             Alerta.exibirAlertaErro("Erro de navegação", e.getMessage());
         }
@@ -184,6 +216,7 @@ public class SidebarAdminController extends SidebarBaseController {
     void navegarRelatorioAlugueisAtivos(ActionEvent event) {
         try {
             URL url = getClass().getResource("/ui/admin/relatorio-alugueis-ativos.fxml");
+
             if (url == null) {
                 Alerta.exibirAlertaErro("Erro de navegação", "O arquivo relatorio-alugueis-ativos.fxml não foi localizado.");
                 return;
@@ -194,7 +227,9 @@ public class SidebarAdminController extends SidebarBaseController {
 
             RelatorioAlugueisAtivosController controller = loader.getController();
             controller.setDados(super.getFacade());
-            conteudo.getChildren().setAll(tela);
+
+            carregarTelaResponsiva(tela);
+
         } catch (IOException e) {
             Alerta.exibirAlertaErro("Erro de navegação", e.getMessage());
         }
@@ -204,6 +239,7 @@ public class SidebarAdminController extends SidebarBaseController {
     void navegarRelatorioAluguelCliente(ActionEvent event) {
         try {
             URL url = getClass().getResource("/ui/funcionario/contratos-por-cliente.fxml");
+
             if (url == null) {
                 Alerta.exibirAlertaErro("Erro de navegação", "O arquivo contratos-por-cliente.fxml não foi localizado.");
                 return;
@@ -214,7 +250,9 @@ public class SidebarAdminController extends SidebarBaseController {
 
             ContratosPorClienteController controller = loader.getController();
             controller.setDados(super.getFacade());
-            conteudo.getChildren().setAll(tela);
+
+            carregarTelaResponsiva(tela);
+
         } catch (IOException e) {
             Alerta.exibirAlertaErro("Erro de navegação", e.getMessage());
         }
@@ -224,6 +262,7 @@ public class SidebarAdminController extends SidebarBaseController {
     void navegarRelatorioFinanceiro(ActionEvent event) {
         try {
             URL url = getClass().getResource("/ui/admin/relatorio-financeiro.fxml");
+
             if (url == null) {
                 Alerta.exibirAlertaErro("Erro de navegação", "O arquivo relatorio-financeiro.fxml não foi localizado.");
                 return;
@@ -234,7 +273,9 @@ public class SidebarAdminController extends SidebarBaseController {
 
             RelatorioFinanceiroController controller = loader.getController();
             controller.setDados(super.getFacade());
-            conteudo.getChildren().setAll(tela);
+
+            carregarTelaResponsiva(tela);
+
         } catch (IOException e) {
             Alerta.exibirAlertaErro("Erro de navegação", e.getMessage());
         }
