@@ -24,15 +24,11 @@
         <HBox alignment="CENTER_LEFT" prefHeight="48.0" spacing="12.0">
             <children>
                 <ComboBox fx:id="listaColuna" prefHeight="44.0" prefWidth="180.0" promptText="COLUNA" />
-                <TextField fx:id="campoBusca" prefHeight="44.0" promptText="Digite o valor que deseja buscar na coluna especificada..." HBox.hgrow="ALWAYS" />
-                <Button fx:id="botaoBuscar" mnemonicParsing="false" onAction="#buscar" prefHeight="44.0" prefWidth="120.0" style="-fx-background-color: #3b0764; -fx-background-radius: 8; -fx-cursor: hand; -fx-font-weight: bold;" text="Buscar" textFill="WHITE" />
+                <TextField fx:id="campoBusca" prefHeight="44.0" prefWidth="380.0" promptText="Digite o valor que deseja buscar na coluna especificada..." />
+                <Button fx:id="botaoBuscar" mnemonicParsing="false" onAction="#buscar" prefHeight="44.0" prefWidth="180.0" style="-fx-background-color: #3b0764; -fx-background-radius: 8; -fx-cursor: hand; -fx-font-weight: bold;" text="Buscar" textFill="WHITE" />
             </children>
         </HBox>
-        <TableView fx:id="adminTabelaUsuarios"
-                   maxHeight="1.7976931348623157E308"
-                   maxWidth="1.7976931348623157E308"
-                   minHeight="150.0"
-                   VBox.vgrow="ALWAYS">
+        <TableView fx:id="adminTabelaUsuarios" maxWidth="1.7976931348623157E308" VBox.vgrow="ALWAYS">
             <columns>
                 <TableColumn fx:id="colunaID" prefWidth="100.0" text="ID" />
                 <TableColumn fx:id="colunaCliente" prefWidth="220.0" text="Cliente" />
