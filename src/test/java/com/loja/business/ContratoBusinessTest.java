@@ -45,11 +45,11 @@ class ContratoBusinessTest {
         business = new ContratoBusiness(contratoRepo, itemBusiness, usuarioBusiness);
 
         // cliente adimplente
-        clienteAdimplente = new Cliente("C1", "João", "joao@email.com", "123");
+        clienteAdimplente = new Cliente("João", "joao@email.com", "123");
         usuarioRepo.salvar(clienteAdimplente);
 
         // cliente inadimplente
-        clienteInadimplente = new Cliente("C2", "Maria", "maria@email.com", "456");
+        clienteInadimplente = new Cliente("Maria", "maria@email.com", "456");
         clienteInadimplente.setInadimplente(true);
         usuarioRepo.salvar(clienteInadimplente);
 
@@ -69,7 +69,7 @@ class ContratoBusinessTest {
         LocalDate retirada   = LocalDate.now();
         LocalDate devolucao  = retirada.plusDays(5);
 
-        ContratoAluguel contrato = business.registrarAluguel("C1", "I1", retirada, devolucao);
+        ContratoAluguel contrato = business.registrarAluguel(clienteAdimplente.getId(), "I1", retirada, devolucao);
 
         assertNotNull(contrato);
         assertEquals("ATIVO", contrato.getStatus());
@@ -79,14 +79,19 @@ class ContratoBusinessTest {
     @Test
     @DisplayName("registrarAluguel: deve marcar item como ALUGADO após registrar")
     void registrarAluguel_deveMudarStatusItem_paraAlugado() {
-        business.registrarAluguel("C1", "I1", LocalDate.now(), LocalDate.now().plusDays(3));
+        business.registrarAluguel(clienteAdimplente.getId(), "I1", LocalDate.now(), LocalDate.now().plusDays(3));
 
         assertEquals("ALUGADO", itemAlugado.getStatus());
     }
 
     @ParameterizedTest(name = "[{index}] {2}")
     @MethodSource("cenariosDeErroRegistrarAluguel")
-    void registrarAluguel_deveLancarExcecao(String clienteId, String itemId, String motivo) {
+    void registrarAluguel_deveLancarExcecao(String tipoCliente, String itemId, String motivo) {
+        String clienteId = switch (tipoCliente) {
+            case "ADIMPLENTE" -> clienteAdimplente.getId();
+            case "INADIMPLENTE" -> clienteInadimplente.getId();
+            default -> tipoCliente;
+        };
         LocalDate retirada  = LocalDate.now();
         LocalDate devolucao = retirada.plusDays(3);
 
@@ -97,10 +102,10 @@ class ContratoBusinessTest {
 
     private static Stream<Arguments> cenariosDeErroRegistrarAluguel() {
         return Stream.of(
-                Arguments.of("C2", "I1", "cliente é inadimplente (RN04)"),
-                Arguments.of("C1", "I2", "item não está disponível (RN01)"),
+                Arguments.of("INADIMPLENTE", "I1", "cliente é inadimplente (RN04)"),
+                Arguments.of("ADIMPLENTE", "I2", "item não está disponível (RN01)"),
                 Arguments.of("INVALIDO", "I1", "cliente não existe"),
-                Arguments.of("C1", "INVALIDO", "item não existe")
+                Arguments.of("ADIMPLENTE", "INVALIDO", "item não existe")
         );
     }
 
@@ -120,9 +125,10 @@ class ContratoBusinessTest {
     void registrarAluguel_deveLancarExcecao_quandoItemNaoExiste() {
         LocalDate retirada  = LocalDate.now();
         LocalDate devolucao = retirada.plusDays(3);
+        String clienteId = clienteAdimplente.getId();
 
         assertThrows(RuntimeException.class, () ->
-                business.registrarAluguel("C1", "INVALIDO", retirada, devolucao)
+                business.registrarAluguel(clienteId, "INVALIDO", retirada, devolucao)
         );
     }
 
@@ -130,7 +136,7 @@ class ContratoBusinessTest {
     @Test
     @DisplayName("processarDevolucao: deve encerrar contrato e liberar item")
     void processarDevolucao_deveEncerrarContrato_e_liberarItem() {
-        ContratoAluguel contrato = business.registrarAluguel("C1", "I1", LocalDate.now(), LocalDate.now().plusDays(3));
+        ContratoAluguel contrato = business.registrarAluguel(clienteAdimplente.getId(), "I1", LocalDate.now(), LocalDate.now().plusDays(3));
 
         ContratoAluguel encerrado = business.processarDevolucao(contrato.getId());
 
@@ -150,7 +156,7 @@ class ContratoBusinessTest {
     @Test
     @DisplayName("processarDevolucao: deve lançar exceção quando contrato já está encerrado")
     void processarDevolucao_deveLancarExcecao_quandoContratoJaEncerrado() {
-        ContratoAluguel contrato = business.registrarAluguel("C1", "I1", LocalDate.now(), LocalDate.now().plusDays(3));
+        ContratoAluguel contrato = business.registrarAluguel(clienteAdimplente.getId(), "I1", LocalDate.now(), LocalDate.now().plusDays(3));
         business.processarDevolucao(contrato.getId());
 
         String contratoId = contrato.getId();
@@ -163,7 +169,7 @@ class ContratoBusinessTest {
     @Test
     @DisplayName("listarAtivos: deve retornar apenas contratos com status ATIVO")
     void listarAtivos_deveRetornarApenasAtivos() {
-        ContratoAluguel contrato = business.registrarAluguel("C1", "I1", LocalDate.now(), LocalDate.now().plusDays(3));
+        ContratoAluguel contrato = business.registrarAluguel(clienteAdimplente.getId(), "I1", LocalDate.now(), LocalDate.now().plusDays(3));
         business.processarDevolucao(contrato.getId()); // encerra o contrato
 
         Map<String, ContratoAluguel> ativos = business.listarAtivos();
@@ -174,18 +180,18 @@ class ContratoBusinessTest {
     @Test
     @DisplayName("listarPorCliente: deve retornar apenas contratos do cliente informado")
     void listarPorCliente_deveRetornarContratosDo_clienteCorreto() {
-        business.registrarAluguel("C1", "I1", LocalDate.now(), LocalDate.now().plusDays(3));
+        business.registrarAluguel(clienteAdimplente.getId(), "I1", LocalDate.now(), LocalDate.now().plusDays(3));
 
-        Map<String, ContratoAluguel> resultado = business.listarPorCliente("C1");
+        Map<String, ContratoAluguel> resultado = business.listarPorCliente(clienteAdimplente.getId());
 
         assertEquals(1, resultado.size());
-        resultado.values().forEach(c -> assertEquals("C1", c.getCliente().getId()));
+        resultado.values().forEach(c -> assertEquals(clienteAdimplente.getId(), c.getCliente().getId()));
     }
 
     @Test
     @DisplayName("listar: deve retornar todos os contratos")
     void listar_deveRetornarTodosOsContratos() {
-        business.registrarAluguel("C1", "I1", LocalDate.now(), LocalDate.now().plusDays(3));
+        business.registrarAluguel(clienteAdimplente.getId(), "I1", LocalDate.now(), LocalDate.now().plusDays(3));
 
         assertEquals(1, business.listar().size());
     }

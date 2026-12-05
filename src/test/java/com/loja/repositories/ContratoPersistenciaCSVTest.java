@@ -33,7 +33,8 @@ class ContratoPersistenciaCSVTest {
         repositorio = new ContratoPersistenciaCSV(arquivoTemp.toString());
 
         // objetos reutilizáveis nos testes
-        cliente = new Cliente("C1", "João", "joao@email.com", "123");
+        cliente = new Cliente("João", "joao@email.com", "123");
+        cliente.setId("C1");
         item    = new Item("I1", "Furadeira", new BigDecimal("50.00"), new BigDecimal("500.00"), "DISPONIVEL", null, null);
 
         dataRetirada      = LocalDate.of(2025, 1, 10);
@@ -110,7 +111,8 @@ class ContratoPersistenciaCSVTest {
     @Test
     @DisplayName("listar por cliente: deve retornar apenas contratos do cliente informado")
     void listarPorCliente_deveRetornarContratosDoClienteCorreto() {
-        Cliente outroCliente = new Cliente("C2", "Maria", "maria@email.com", "456");
+        Cliente outroCliente = new Cliente("Maria", "maria@email.com", "456");
+        outroCliente.setId("C2");
 
         repositorio.salvar(new ContratoAluguel("CT01", cliente, item, dataRetirada, dataPrevDevolucao, null, new BigDecimal("250.00"), "ATIVO"));
         repositorio.salvar(new ContratoAluguel("CT02", outroCliente, item, dataRetirada, dataPrevDevolucao, null, new BigDecimal("150.00"), "ATIVO"));

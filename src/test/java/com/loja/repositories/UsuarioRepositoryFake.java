@@ -6,6 +6,7 @@ import com.loja.repositories.interfaces.IUsuarioRepository;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 public class UsuarioRepositoryFake implements IUsuarioRepository {
@@ -13,6 +14,9 @@ public class UsuarioRepositoryFake implements IUsuarioRepository {
 
     @Override
     public void salvar(Usuario usuario) {
+        if (usuario.getId() == null || usuario.getId().isBlank()) {
+            usuario.setId(UUID.randomUUID().toString());
+        }
         usuarios.put(usuario.getId(), usuario);
     }
 

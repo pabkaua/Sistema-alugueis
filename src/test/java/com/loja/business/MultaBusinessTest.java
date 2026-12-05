@@ -28,7 +28,8 @@ class MultaBusinessTest {
         repositorio = new MultaRepositoryFake();
         business = new MultaBusiness(repositorio);
 
-        clienteExemplo = new Cliente("c1", "Diego Lyra", "diego@email.com", "123");
+        clienteExemplo = new Cliente("Diego Lyra", "diego@email.com", "123");
+        clienteExemplo.setId("c1");
 
         Item item = new Item();
         item.setId("i1");

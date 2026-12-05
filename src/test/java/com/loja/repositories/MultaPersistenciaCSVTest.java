@@ -27,7 +27,8 @@ class MultaPersistenciaCSVTest {
         arquivoTemp = tempDir.resolve("multas_teste.csv");
         persistencia = new MultaPersistenciaCSV(arquivoTemp.toString());
 
-        Cliente cliente = new Cliente("c1", "Diego Lyra", "diego@email.com", "123");
+        Cliente cliente = new Cliente("Diego Lyra", "diego@email.com", "123");
+        cliente.setId("c1");
         contratoMock = new ContratoAluguel();
         contratoMock.setId("ct1");
         contratoMock.setCliente(cliente);
