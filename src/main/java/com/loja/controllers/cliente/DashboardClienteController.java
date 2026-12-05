@@ -1,6 +1,7 @@
 package com.loja.controllers.cliente;
 
 import com.loja.controllers.Alerta;
+import com.loja.controllers.funcionario.ItensDisponiveisController;
 import com.loja.model.Cliente;
 import com.loja.padraofacade.interfaces.ILojaFacade;
 import javafx.fxml.FXML;
@@ -61,7 +62,7 @@ public class DashboardClienteController {
             FXMLLoader loader = new FXMLLoader(url);
             Node tela = loader.load();
 
-            DisponiveisClienteController controller = loader.getController();
+            ItensDisponiveisController controller = loader.getController();
             controller.setDados(facade);
 
             conteudo.getChildren().setAll(tela);

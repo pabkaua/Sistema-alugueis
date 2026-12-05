@@ -2,8 +2,8 @@ package com.loja.controllers;
 
 import com.loja.controllers.cliente.AlugueisClienteController;
 import com.loja.controllers.cliente.DashboardClienteController;
-import com.loja.controllers.cliente.DisponiveisClienteController;
 import com.loja.controllers.cliente.MultasClienteController;
+import com.loja.controllers.funcionario.ItensDisponiveisController;
 import com.loja.model.Cliente;
 import com.loja.padraofacade.interfaces.ILojaFacade;
 import javafx.event.ActionEvent;
@@ -138,7 +138,7 @@ public class SidebarClienteController extends SidebarBaseController {
             FXMLLoader loader = new FXMLLoader(url);
             Node tela = loader.load();
 
-            DisponiveisClienteController controller = loader.getController();
+            ItensDisponiveisController controller = loader.getController();
             controller.setDados(super.getFacade());
 
             conteudo.getChildren().setAll(tela);
