@@ -10,7 +10,7 @@ import java.util.Map;
 
 public class CategoriaPersistenciaCSV implements ICategoriaRepository {
     private String caminhoArquivo;
-    private Map<String, Categoria> categorias;
+    private final Map<String, Categoria> categorias;
 
     // construtor, inicialização do hashmap e transferencia arquivo -> hashmap
     public CategoriaPersistenciaCSV(String caminhoArquivo){
