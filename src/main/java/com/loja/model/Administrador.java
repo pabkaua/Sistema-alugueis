@@ -21,11 +21,11 @@ public class Administrador extends Usuario {
         this(nome, login, senha, 1, "Geral");
     }
 
-    /** @deprecated Usar construtor sem ID (gerado automaticamente pelo JPA). */
+    /** @deprecated usar construtor sem id (gerado automaticamente pelo JPA). */
     @Deprecated(forRemoval = true)
     public Administrador(String id, String nome, String login, String senha, int nivelAcesso, String departamento) {
         this(nome, login, senha, nivelAcesso, departamento);
-        //Legado
+        //legado
         setId(id);
     }
 
