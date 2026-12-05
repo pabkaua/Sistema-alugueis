@@ -112,9 +112,11 @@ public class ContratoPersistenciaDB implements IContratoRepository {
             }
 
             em.getTransaction().begin();
-            em.merge(contrato);
+            ContratoAluguel atualizado = em.merge(contrato);
             em.getTransaction().commit();
-            return true;
+
+            return atualizado != null;
+
         } catch (Exception e) {
             if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
