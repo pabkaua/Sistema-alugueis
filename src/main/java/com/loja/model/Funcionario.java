@@ -17,14 +17,6 @@ public class Funcionario extends Usuario {
         this.historico = false;
     }
 
-    /** @deprecated usar construtor sem id (gerado automaticamente pelo JPA). */
-    @Deprecated(forRemoval = true)
-    public Funcionario(String id, String nome, String login, String senha, String cargo) {
-        this(nome, login, senha, cargo);
-        //legado
-        setId(id);
-    }
-
     public String getPerfil(){
         return "FUNCIONARIO";
     }

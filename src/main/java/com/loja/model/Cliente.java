@@ -20,14 +20,6 @@ public class Cliente extends Usuario {
         this.historico = false;
     }
 
-    /** @deprecated usar construtor sem id (gerado automaticamente pelo JPA). */
-    @Deprecated(forRemoval = true)
-    public Cliente(String id, String nome, String login, String senha) {
-        this(nome, login, senha);
-        //legado
-        setId(id);
-    }
-
     @Override
     public String getPerfil(){
         return "CLIENTE";
