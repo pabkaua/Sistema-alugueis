@@ -34,7 +34,7 @@ public class LojaFacade implements ILojaFacade{
         // camada de persistência
         IUsuarioRepository usuarioR = new UsuarioPersistenciaCSV("dados/usuarios.csv");
         IItemRepository itemR = new ItemPersistenciaCSV("dados/itens.csv");
-        ICategoriaRepository categoriaR = new CategoriaPersistenciaCSV("dados/categorias.csv");
+        ICategoriaRepository categoriaR = new CategoriaPersistenciaDB();
         IFornecedorRepository fornecedorR = new FornecedorPersistenciaCSV("dados/fornecedores.csv");
         IContratoRepository contratoR = new ContratoPersistenciaCSV("dados/contratos.csv");
         IMultaRepository multaR = new MultaPersistenciaCSV("dados/multas.csv");

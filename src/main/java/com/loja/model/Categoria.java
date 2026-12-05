@@ -1,8 +1,18 @@
 package com.loja.model;
 
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "categoria")
 public class Categoria {
+    @Id
+    @Column(name = "id", length = 50)
     private String id;
+
+    @Column(name = "nome", nullable = false)
     private String nome;
+
+    @Column(name = "historico", nullable = false)
     private boolean historico;
 
     public Categoria(String id, String nome){
