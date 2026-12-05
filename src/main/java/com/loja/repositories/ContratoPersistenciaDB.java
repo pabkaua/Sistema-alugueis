@@ -1,0 +1,164 @@
+package com.loja.repositories;
+
+import com.loja.exceptions.PersistenciaException;
+import com.loja.model.Cliente;
+import com.loja.model.ContratoAluguel;
+import com.loja.repositories.interfaces.IContratoRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.TypedQuery;
+
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+public class ContratoPersistenciaDB implements IContratoRepository {
+
+    @Override
+    public void salvar(ContratoAluguel contrato) {
+        EntityManager em = JPAUtil.getEntityManager();
+
+        try {
+            em.getTransaction().begin();
+            em.persist(contrato);
+            em.getTransaction().commit();
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw new PersistenciaException("Houve um erro ao salvar o contrato no banco de dados", e);
+        } finally {
+            em.close();
+        }
+    }
+
+    @Override
+    public ContratoAluguel buscar(String id) {
+        EntityManager em = JPAUtil.getEntityManager();
+
+        try {
+            return em.find(ContratoAluguel.class, id);
+        } catch (Exception e){
+            throw new PersistenciaException("Não foi possível buscar um contrato no banco de dados", e);
+        } finally {
+            em.close();
+        }
+    }
+
+    private Map<String, ContratoAluguel> listarComoMap(TypedQuery<ContratoAluguel> query){
+        List<ContratoAluguel> lista = query.getResultList();
+        return lista.stream().collect(Collectors.toMap(ContratoAluguel::getId, Function.identity()));
+    }
+
+    @Override
+    public Map<String, ContratoAluguel> listar() {
+        EntityManager em = JPAUtil.getEntityManager();
+
+        try {
+            String jpql = "select c from ContratoAluguel c join fetch c.cliente join fetch c.item";
+            TypedQuery<ContratoAluguel> query = em.createQuery(jpql, ContratoAluguel.class);
+            return listarComoMap(query);
+
+        } catch (Exception e){
+            throw new PersistenciaException("Não foi possível listar os contratos no banco de dados", e);
+        } finally {
+            em.close();
+        }
+    }
+
+    @Override
+    public Map<String, ContratoAluguel> listar(Cliente cliente) {
+        EntityManager em = JPAUtil.getEntityManager();
+
+        try {
+            String jpql = "select c from ContratoAluguel c join fetch c.cliente join fetch c.item where c.cliente.id = :id_cliente";
+            TypedQuery<ContratoAluguel> query = em.createQuery(jpql, ContratoAluguel.class);
+            query.setParameter("id_cliente", cliente.getId());
+            return listarComoMap(query);
+
+        } catch (Exception e){
+            throw new PersistenciaException("Não foi possível listar os contratos do cliente no banco de dados", e);
+        } finally {
+            em.close();
+        }
+    }
+
+    @Override
+    public Map<String, ContratoAluguel> listar(String status) {
+        EntityManager em = JPAUtil.getEntityManager();
+
+        try {
+            String jpql = "select c from ContratoAluguel c join fetch c.cliente join fetch c.item where c.status = :status";
+            TypedQuery<ContratoAluguel> query = em.createQuery(jpql, ContratoAluguel.class);
+            query.setParameter("status", status);
+            return listarComoMap(query);
+
+        } catch (Exception e){
+            throw new PersistenciaException("Não foi possível listar os contratos de status " + status + " no banco de dados", e);
+        } finally {
+            em.close();
+        }
+    }
+
+    @Override
+    public boolean atualizar(ContratoAluguel contrato) {
+        EntityManager em = JPAUtil.getEntityManager();
+
+        try{
+            ContratoAluguel registro = em.find(ContratoAluguel.class, contrato.getId());
+
+            if(registro == null){
+                return false;
+            }
+
+            em.getTransaction().begin();
+            em.merge(contrato);
+            em.getTransaction().commit();
+            return true;
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw new PersistenciaException("Houve um erro ao atualizar o registro no banco de dados", e);
+        } finally {
+            em.close();
+        }
+    }
+
+    @Override
+    public boolean deletar(String id) {
+        EntityManager em = JPAUtil.getEntityManager();
+
+        try{
+            ContratoAluguel registro = em.find(ContratoAluguel.class, id);
+
+            if (registro != null) {
+                em.getTransaction().begin();
+                em.remove(registro);
+                em.getTransaction().commit();
+                return true;
+            }
+
+            return false;
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw new PersistenciaException("Houve um erro ao deletar o registro no banco de dados", e);
+        } finally {
+            em.close();
+        }
+    }
+
+    @Override
+    public void carregarDados() {
+        // tem que tirar esse metodo quando excluir os persistenciaCSV, não tirei pq vai da erro de falta de implementação de metodos da interface
+        // assim que tudo estiver pronto, apagar persistenciasCSV, ajustar a interface, remover esses metodos e retirar da camada business
+    }
+
+    @Override
+    public void salvarDados() {
+        // tem que tirar esse metodo quando excluir os persistenciaCSV, não tirei pq vai da erro de falta de implementação de metodos da interface
+        // assim que tudo estiver pronto, apagar persistenciasCSV, ajustar a interface, remover esses metodos e retirar da camada business
+    }
+}
