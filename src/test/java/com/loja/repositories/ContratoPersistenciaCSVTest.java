@@ -214,4 +214,23 @@ class ContratoPersistenciaCSVTest {
 
         assertEquals(dataEfetiva, novoRepositorio.buscar("CT01").getDataEfetivaDevolucao());
     }
+
+    @Test
+    @DisplayName("salvarDados e carregarDados: deve preservar case original do UUID do cliente")
+    void salvarDados_e_carregarDados_devemPreservarCaseOriginalDeClienteId() {
+        String uuidMinusculo = "550e8400-e29b-41d4-a716-446655440000";
+        cliente.setId(uuidMinusculo);
+
+        ContratoAluguel contrato = new ContratoAluguel(
+                "CT01", cliente, item,
+                dataRetirada, dataPrevDevolucao,
+                null, new BigDecimal("250.00"), "ATIVO"
+        );
+        repositorio.salvar(contrato);
+        repositorio.salvarDados();
+
+        ContratoPersistenciaCSV novoRepositorio = new ContratoPersistenciaCSV(arquivoTemp.toString());
+
+        assertEquals(uuidMinusculo, novoRepositorio.buscar("CT01").getCliente().getId());
+    }
 }
