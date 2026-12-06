@@ -87,7 +87,7 @@ public class ContratoPersistenciaCSV implements IContratoRepository {
 
                 if (dados.length >= 9) {
                     String id = dados[0].toUpperCase();
-                    String clienteId = dados[1].toUpperCase();
+                    String clienteId = dados[1];
                     String itemId = dados[2].toUpperCase();
 
                     DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -138,7 +138,7 @@ public class ContratoPersistenciaCSV implements IContratoRepository {
                 }
 
                 String linhas = contrato.getId() + ";"
-                        + contrato.getCliente().getId().toUpperCase() + ";"
+                        + contrato.getCliente().getId() + ";"
                         + contrato.getItem().getId().toUpperCase() + ";"
                         + strRetirada + ";"
                         + strPrevDevolucao + ";"
