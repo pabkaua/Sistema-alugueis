@@ -340,4 +340,17 @@ class FornecedorBusinessTest {
         );
         assertEquals("Fornecedor B", repository.buscar("2").getNome());
     }
+
+    @Test
+    void naoDeveBuscarComIdEmBranco() {
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> business.buscar(" ")
+        );
+
+        assertEquals(
+                "Id do fornecedor inválido",
+                exception.getMessage()
+        );
+    }
 }
