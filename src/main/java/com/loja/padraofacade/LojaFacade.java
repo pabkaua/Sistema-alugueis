@@ -35,7 +35,7 @@ public class LojaFacade implements ILojaFacade{
         IUsuarioRepository usuarioR = new UsuarioRepositoryDB();
         IItemRepository itemR = new ItemPersistenciaCSV("dados/itens.csv");
         ICategoriaRepository categoriaR = new CategoriaPersistenciaDB();
-        IFornecedorRepository fornecedorR = new FornecedorPersistenciaCSV("dados/fornecedores.csv");
+        IFornecedorRepository fornecedorR = new FornecedorPersistenciaDB();
         IContratoRepository contratoR = new ContratoPersistenciaCSV("dados/contratos.csv");
         IMultaRepository multaR = new MultaPersistenciaCSV("dados/multas.csv");
 
