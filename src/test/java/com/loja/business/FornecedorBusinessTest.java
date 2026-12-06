@@ -305,4 +305,19 @@ class FornecedorBusinessTest {
                 exception.getMessage()
         );
     }
+
+    @Test
+    void naoDeveAtualizarFornecedorComIdInvalido() {
+        Fornecedor fornecedor = criarFornecedor(" ", "Fornecedor A");
+
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> business.atualizar(fornecedor)
+        );
+
+        assertEquals(
+                "Id do fornecedor inválido",
+                exception.getMessage()
+        );
+    }
 }
