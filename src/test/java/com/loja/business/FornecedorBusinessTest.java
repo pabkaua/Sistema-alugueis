@@ -292,4 +292,17 @@ class FornecedorBusinessTest {
                 exception.getMessage()
         );
     }
+
+    @Test
+    void naoDeveDeletarFornecedorComIdEmBranco() {
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> business.deletar(" ")
+        );
+
+        assertEquals(
+                "Fornecedor não encontrado:  ",
+                exception.getMessage()
+        );
+    }
 }
