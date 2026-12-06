@@ -213,6 +213,27 @@ class FornecedorBusinessTest {
     }
 
     @Test
+    void naoDeveAtualizarFornecedorComNomeInvalido() {
+        Fornecedor fornecedor =
+                criarFornecedor("1", "Fornecedor A");
+
+        repository.salvar(fornecedor);
+
+        Fornecedor atualizado =
+                criarFornecedor("1", " ");
+
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> business.atualizar(atualizado)
+        );
+
+        assertEquals(
+                "Nome do fornecedor inválido!",
+                exception.getMessage()
+        );
+    }
+
+    @Test
     void naoDeveDeletarFornecedorInexistente() {
         RuntimeException exception = assertThrows(
                 RuntimeException.class,
