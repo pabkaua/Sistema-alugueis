@@ -68,12 +68,15 @@ public class FornecedorBusiness implements IFornecedorBusiness {
     }
 
     public void deletar(String id){
-        if (repo.buscar(id) == null || id.isBlank()){
+        if (id == null || id.isBlank()){
             throw new BusinessException("Fornecedor não encontrado: " + id);
-        } else if (repo.buscar(id).hasHistorico()){
+        }
+
+        Fornecedor fornecedor = repo.buscar(id);
+        if (fornecedor == null){
+            throw new BusinessException("Fornecedor não encontrado: " + id);
+        } else if (fornecedor.hasHistorico()){
             throw new BusinessException("O fornecedor não pode ser excluído, tem histórico");
-        } else if (repo.listar().values().stream().noneMatch(forn -> forn.getId().equals(id))){
-            throw new BusinessException("Não existe um fornecedor com esse id");
         }
         repo.deletar(id);
     }
