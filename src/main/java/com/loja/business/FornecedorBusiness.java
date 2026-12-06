@@ -44,7 +44,7 @@ public class FornecedorBusiness implements IFornecedorBusiness {
     }
 
     public Fornecedor buscar(String id){
-        if (id == null){
+        if (id == null || id.isBlank()){
             throw new BusinessException("Id do fornecedor inválido");
         }
 
