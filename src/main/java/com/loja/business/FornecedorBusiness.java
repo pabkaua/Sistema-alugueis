@@ -31,13 +31,10 @@ public class FornecedorBusiness implements IFornecedorBusiness {
             throw new BusinessException("Já existe outro fornecedor com esse ID: " + existente.getNome());
         }
 
-        boolean nomeExiste = repo.listar()
-                .values()
-                .stream()
-                .anyMatch(fornecedor -> fornecedor.getNome().equalsIgnoreCase(f.getNome()));
-
-        if (nomeExiste) { // se já existe com o nome
-            throw new BusinessException("Já existe um fornecedor com o nome: " + f.getNome());
+        for (Fornecedor outro : repo.listar().values()) {
+            if (outro.getNome().equalsIgnoreCase(f.getNome())) { // se já existe com o nome
+                throw new BusinessException("Já existe um fornecedor com o nome: " + f.getNome());
+            }
         }
 
         repo.salvar(f);
