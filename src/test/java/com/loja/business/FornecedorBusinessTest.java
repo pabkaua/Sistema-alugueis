@@ -236,4 +236,24 @@ class FornecedorBusinessTest {
 
         assertNull(repository.buscar("1"));
     }
+
+    @Test
+    void naoDeveDeletarFornecedorComHistorico() {
+        Fornecedor fornecedor =
+                criarFornecedor("1", "Fornecedor A");
+        fornecedor.setHistorico(true);
+
+        repository.salvar(fornecedor);
+
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> business.deletar("1")
+        );
+
+        assertEquals(
+                "O fornecedor não pode ser excluído, tem histórico",
+                exception.getMessage()
+        );
+        assertNotNull(repository.buscar("1"));
+    }
 }
