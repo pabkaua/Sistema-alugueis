@@ -14,6 +14,7 @@
         <class>com.loja.model.Cliente</class>
         <class>com.loja.model.ContratoAluguel</class>
         <class>com.loja.model.Categoria</class>
+        <class>com.loja.model.Fornecedor</class>
 
         <properties>
             <!-- Dados de conexão com o MySQL -->
