@@ -277,4 +277,19 @@ class FornecedorBusinessTest {
         );
         assertNotNull(repository.buscar("1"));
     }
+
+    @Test
+    void naoDeveCadastrarFornecedorComIdNulo() {
+        Fornecedor fornecedor = criarFornecedor(null, "Fornecedor A");
+
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> business.cadastrar(fornecedor)
+        );
+
+        assertEquals(
+                "Não foi possível cadastrar o fornecedor: Falha no ID",
+                exception.getMessage()
+        );
+    }
 }
