@@ -59,6 +59,8 @@ public class FornecedorBusiness implements IFornecedorBusiness {
     public void atualizar(Fornecedor fornecedor){
         if (fornecedor == null){
             throw new BusinessException("Fornecedor inválido!");
+        } else if (fornecedor.getId() == null || fornecedor.getId().isBlank()){
+            throw new BusinessException("Id do fornecedor inválido");
         } else if (fornecedor.getNome() == null || fornecedor.getNome().isBlank()){
             throw new BusinessException("Nome do fornecedor inválido!");
         }
