@@ -11,6 +11,7 @@ import java.io.*;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 public class UsuarioPersistenciaCSV implements IUsuarioRepository {
@@ -29,6 +30,9 @@ public class UsuarioPersistenciaCSV implements IUsuarioRepository {
 
     @Override
     public void salvar(Usuario usuario) {
+        if (usuario.getId() == null || usuario.getId().isBlank()) {
+            usuario.setId(UUID.randomUUID().toString().toUpperCase());
+        }
         usuarios.put(usuario.getId().toUpperCase(), usuario);
     }
 
@@ -62,8 +66,10 @@ public class UsuarioPersistenciaCSV implements IUsuarioRepository {
 
     @Override
     public boolean atualizar(Usuario usuario) {
-        if (usuarios.containsKey(usuario.getId())) {
-            usuarios.put(usuario.getId(), usuario);
+        if (usuario.getId() == null) return false;
+        String chave = usuario.getId().toUpperCase();
+        if (usuarios.containsKey(chave)) {
+            usuarios.put(chave, usuario);
             return true;
         }
         return false;
@@ -71,8 +77,10 @@ public class UsuarioPersistenciaCSV implements IUsuarioRepository {
 
     @Override
     public boolean deletar(String id) {
-        if (usuarios.containsKey(id)) {
-            usuarios.remove(id);
+        if (id == null) return false;
+        String chave = id.toUpperCase();
+        if (usuarios.containsKey(chave)) {
+            usuarios.remove(chave);
             return true;
         }
         return false;
@@ -134,16 +142,21 @@ public class UsuarioPersistenciaCSV implements IUsuarioRepository {
     private Administrador criarAdministrador(String[] dados, String id, String nome, String login, String senha) {
         int nivelAcesso = campoInt(dados, 6, 1);
         String departamento = campoTexto(dados, 7, "Geral");
-        return new Administrador(id, nome, login, senha, nivelAcesso, departamento);
+        Administrador adm = new Administrador(nome, login, senha, nivelAcesso, departamento);
+        adm.setId(id);
+        return adm;
     }
 
     private Funcionario criarFuncionario(String[] dados, String id, String nome, String login, String senha) {
         String cargo = campoTexto(dados, 6, "Geral");
-        return new Funcionario(id, nome, login, senha, cargo);
+        Funcionario func = new Funcionario(nome, login, senha, cargo);
+        func.setId(id);
+        return func;
     }
 
     private Cliente criarCliente(String[] dados, String id, String nome, String login, String senha) {
-        Cliente cliente = new Cliente(id, nome, login, senha);
+        Cliente cliente = new Cliente(nome, login, senha);
+        cliente.setId(id);
         if (dados.length > 6 && !dados[6].isEmpty()) {
             cliente.setInadimplente(Boolean.parseBoolean(dados[6]));
         }

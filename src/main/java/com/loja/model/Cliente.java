@@ -14,13 +14,10 @@ public class Cliente extends Usuario {
         super();
     }
 
-
-    public Cliente(String id, String nome, String login, String senha) {
+    public Cliente(String nome, String login, String senha) {
         super(nome, login, senha);
         this.inadimplente = false;
         this.historico = false;
-        //Legado
-        setId(id);
     }
 
     @Override

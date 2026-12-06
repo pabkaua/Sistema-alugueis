@@ -32,7 +32,7 @@ public class LojaFacade implements ILojaFacade{
     public LojaFacade(){
 
         // camada de persistência
-        IUsuarioRepository usuarioR = new UsuarioPersistenciaCSV("dados/usuarios.csv");
+        IUsuarioRepository usuarioR = new UsuarioRepositoryDB();
         IItemRepository itemR = new ItemPersistenciaCSV("dados/itens.csv");
         ICategoriaRepository categoriaR = new CategoriaPersistenciaDB();
         IFornecedorRepository fornecedorR = new FornecedorPersistenciaCSV("dados/fornecedores.csv");
@@ -53,7 +53,16 @@ public class LojaFacade implements ILojaFacade{
         this.fornecedorBusiness = fornecedorB;
         this.contratoBusiness = contratoB;
         this.multaBusiness = multaB;
+        garantirAdminInicial();
         resolverDependencias();
+    }
+
+    private void garantirAdminInicial() {
+        if (usuarioBusiness.listar().isEmpty()) {
+            Administrador admin = new Administrador("Administrador", "admin", "123");
+            admin.setAtivo(true);
+            usuarioBusiness.cadastrar(admin);
+        }
     }
     /* =========================================================================
      * 1. RELATÓRIOS
@@ -382,11 +391,16 @@ public class LojaFacade implements ILojaFacade{
         }
 
         for (ContratoAluguel contrato : contratoBusiness.listar().values()) {
-            Cliente cliente = (Cliente) usuarioBusiness.buscarPorId(contrato.getCliente().getId());
-            Item item = itemBusiness.buscar(contrato.getItem().getId());
-            contrato.setCliente(cliente);
-            contrato.setItem(item);
-            contratoBusiness.atualizar(contrato);
+            try {
+                Cliente cliente = (Cliente) usuarioBusiness.buscarPorId(contrato.getCliente().getId());
+                Item item = itemBusiness.buscar(contrato.getItem().getId());
+                contrato.setCliente(cliente);
+                contrato.setItem(item);
+                contratoBusiness.atualizar(contrato);
+            } catch (BusinessException e) {
+                LOGGER.warning("Não foi possível resolver dependências do contrato "
+                        + contrato.getId() + ": " + e.getMessage());
+            }
         }
 
         for (Multa multa : multaBusiness.listar().values()) {

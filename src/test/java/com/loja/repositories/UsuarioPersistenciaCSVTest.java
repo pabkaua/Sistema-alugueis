@@ -38,12 +38,13 @@ class UsuarioPersistenciaCSVTest {
     @DisplayName("salvar: deve manter usuário em memória e disponível para busca")
     void salvar_deveManterUsuarioEmMemoria() throws IOException {
         UsuarioPersistenciaCSV repo = criarRepositorioComArquivoNovo();
-        Cliente cliente = new Cliente("1", "João", "joao@email.com", "123");
+        Cliente cliente = new Cliente("João", "joao@email.com", "123");
 
         repo.salvar(cliente);
 
-        assertNotNull(repo.buscar("1"));
-        assertEquals("João", repo.buscar("1").getNome());
+        assertNotNull(cliente.getId());
+        assertNotNull(repo.buscar(cliente.getId()));
+        assertEquals("João", repo.buscar(cliente.getId()).getNome());
     }
 
     @Test
@@ -58,12 +59,13 @@ class UsuarioPersistenciaCSVTest {
     @DisplayName("buscarPorEmail: deve encontrar usuário ignorando maiúsculas/minúsculas")
     void buscarPorEmail_deveIgnorarCase() throws IOException {
         UsuarioPersistenciaCSV repo = criarRepositorioComArquivoNovo();
-        repo.salvar(new Cliente("1", "João", "joao@email.com", "123"));
+        Cliente cliente = new Cliente("João", "joao@email.com", "123");
+        repo.salvar(cliente);
 
         Usuario resultado = repo.buscarPorEmail("JOAO@EMAIL.COM");
 
         assertNotNull(resultado);
-        assertEquals("1", resultado.getId());
+        assertEquals(cliente.getId(), resultado.getId());
     }
 
     @Test
@@ -78,21 +80,26 @@ class UsuarioPersistenciaCSVTest {
     @DisplayName("atualizar: deve substituir usuário existente e retornar true")
     void atualizar_deveSubstituir_quandoUsuarioExiste() throws IOException {
         UsuarioPersistenciaCSV repo = criarRepositorioComArquivoNovo();
-        repo.salvar(new Cliente("1", "João", "joao@email.com", "123"));
+        Cliente original = new Cliente("João", "joao@email.com", "123");
+        repo.salvar(original);
 
-        boolean resultado = repo.atualizar(new Cliente("1", "João Novo", "novo@email.com", "456"));
+        Cliente atualizado = new Cliente("João Novo", "novo@email.com", "456");
+        atualizado.setId(original.getId());
+        boolean resultado = repo.atualizar(atualizado);
 
         assertTrue(resultado);
-        assertEquals("João Novo", repo.buscar("1").getNome());
-        assertEquals("novo@email.com", repo.buscar("1").getLogin());
+        assertEquals("João Novo", repo.buscar(original.getId()).getNome());
+        assertEquals("novo@email.com", repo.buscar(original.getId()).getLogin());
     }
 
     @Test
     @DisplayName("atualizar: deve retornar false quando usuário não existe")
     void atualizar_deveRetornarFalse_quandoUsuarioNaoExiste() throws IOException {
         UsuarioPersistenciaCSV repo = criarRepositorioComArquivoNovo();
+        Cliente inexistente = new Cliente("X", "x@email.com", "x");
+        inexistente.setId("99");
 
-        boolean resultado = repo.atualizar(new Cliente("99", "X", "x@email.com", "x"));
+        boolean resultado = repo.atualizar(inexistente);
 
         assertFalse(resultado);
     }
@@ -101,12 +108,13 @@ class UsuarioPersistenciaCSVTest {
     @DisplayName("deletar: deve remover usuário existente e retornar true")
     void deletar_deveRemover_quandoUsuarioExiste() throws IOException {
         UsuarioPersistenciaCSV repo = criarRepositorioComArquivoNovo();
-        repo.salvar(new Cliente("1", "João", "joao@email.com", "123"));
+        Cliente cliente = new Cliente("João", "joao@email.com", "123");
+        repo.salvar(cliente);
 
-        boolean resultado = repo.deletar("1");
+        boolean resultado = repo.deletar(cliente.getId());
 
         assertTrue(resultado);
-        assertNull(repo.buscar("1"));
+        assertNull(repo.buscar(cliente.getId()));
     }
 
     @Test
@@ -121,8 +129,8 @@ class UsuarioPersistenciaCSVTest {
     @DisplayName("listar: deve retornar todos os usuários cadastrados")
     void listar_deveRetornarTodos() throws IOException {
         UsuarioPersistenciaCSV repo = criarRepositorioComArquivoNovo();
-        repo.salvar(new Cliente("1", "João", "joao@email.com", "123"));
-        repo.salvar(new Administrador("2", "Carlos", "carlos@email.com", "abc", 1, "TI"));
+        repo.salvar(new Cliente("João", "joao@email.com", "123"));
+        repo.salvar(new Administrador("Carlos", "carlos@email.com", "abc", 1, "TI"));
 
         Map<String, Usuario> resultado = repo.listar();
 
@@ -133,10 +141,10 @@ class UsuarioPersistenciaCSVTest {
     @DisplayName("listar: mapa retornado deve ser somente leitura")
     void listar_deveRetornarMapaImutavel() throws IOException {
         UsuarioPersistenciaCSV repo = criarRepositorioComArquivoNovo();
-        repo.salvar(new Cliente("1", "João", "joao@email.com", "123"));
+        repo.salvar(new Cliente("João", "joao@email.com", "123"));
 
         Map<String, Usuario> resultado = repo.listar();
-        Cliente cliente = new Cliente("2", "Maria", "maria@email.com", "456");
+        Cliente cliente = new Cliente("Maria", "maria@email.com", "456");
 
         assertThrows(UnsupportedOperationException.class,
                 () -> resultado.put("2", cliente));
@@ -146,20 +154,21 @@ class UsuarioPersistenciaCSVTest {
     @DisplayName("listar(perfil): deve filtrar apenas o perfil solicitado")
     void listarPorPerfil_deveFiltrarCorretamente() throws IOException {
         UsuarioPersistenciaCSV repo = criarRepositorioComArquivoNovo();
-        repo.salvar(new Cliente("1", "João", "joao@email.com", "123"));
-        repo.salvar(new Funcionario("2", "Ana", "ana@email.com", "456", "Caixa"));
+        Cliente cliente = new Cliente("João", "joao@email.com", "123");
+        repo.salvar(cliente);
+        repo.salvar(new Funcionario("Ana", "ana@email.com", "456", "Caixa"));
 
         Map<String, Usuario> resultado = repo.listar("CLIENTE");
 
         assertEquals(1, resultado.size());
-        assertTrue(resultado.containsKey("1"));
+        assertTrue(resultado.containsKey(cliente.getId()));
     }
 
     @Test
     @DisplayName("salvarDados + carregarDados: Cliente deve preservar campo inadimplente")
     void salvarEcarregar_clienteDevePreservarInadimplente() throws IOException {
         UsuarioPersistenciaCSV repo = criarRepositorioComArquivoNovo();
-        Cliente cliente = new Cliente("1", "João", "joao@email.com", "123");
+        Cliente cliente = new Cliente("João", "joao@email.com", "123");
         cliente.setInadimplente(true);
         cliente.setAtivo(true);
         repo.salvar(cliente);
@@ -167,7 +176,7 @@ class UsuarioPersistenciaCSVTest {
         repo.salvarDados();
         UsuarioPersistenciaCSV repoRecarregado = new UsuarioPersistenciaCSV(arquivoCsv.toString());
 
-        Usuario recarregado = repoRecarregado.buscar("1");
+        Usuario recarregado = repoRecarregado.buscar(cliente.getId());
         assertInstanceOf(Cliente.class, recarregado);
         assertTrue(((Cliente) recarregado).isInadimplente());
         assertTrue(recarregado.isAtivo());
@@ -177,12 +186,13 @@ class UsuarioPersistenciaCSVTest {
     @DisplayName("salvarDados + carregarDados: Administrador deve preservar nivelAcesso e departamento")
     void salvarEcarregar_administradorDevePreservarCampos() throws IOException {
         UsuarioPersistenciaCSV repo = criarRepositorioComArquivoNovo();
-        repo.salvar(new Administrador("1", "Carlos", "carlos@email.com", "abc", 5, "Financeiro"));
+        Administrador adm = new Administrador("Carlos", "carlos@email.com", "abc", 5, "Financeiro");
+        repo.salvar(adm);
 
         repo.salvarDados();
         UsuarioPersistenciaCSV repoRecarregado = new UsuarioPersistenciaCSV(arquivoCsv.toString());
 
-        Usuario recarregado = repoRecarregado.buscar("1");
+        Usuario recarregado = repoRecarregado.buscar(adm.getId());
         assertInstanceOf(Administrador.class, recarregado);
         Administrador admin = (Administrador) recarregado;
         assertEquals(5, admin.getNivelAcesso());
@@ -193,12 +203,13 @@ class UsuarioPersistenciaCSVTest {
     @DisplayName("salvarDados + carregarDados: Funcionario deve preservar cargo")
     void salvarEcarregar_funcionarioDevePreservarCargo() throws IOException {
         UsuarioPersistenciaCSV repo = criarRepositorioComArquivoNovo();
-        repo.salvar(new Funcionario("1", "Ana", "ana@email.com", "456", "Gerente"));
+        Funcionario func = new Funcionario("Ana", "ana@email.com", "456", "Gerente");
+        repo.salvar(func);
 
         repo.salvarDados();
         UsuarioPersistenciaCSV repoRecarregado = new UsuarioPersistenciaCSV(arquivoCsv.toString());
 
-        Usuario recarregado = repoRecarregado.buscar("1");
+        Usuario recarregado = repoRecarregado.buscar(func.getId());
         assertInstanceOf(Funcionario.class, recarregado);
         assertEquals("Gerente", ((Funcionario) recarregado).getCargo());
     }
@@ -207,17 +218,20 @@ class UsuarioPersistenciaCSVTest {
     @DisplayName("salvarDados + carregarDados: deve preservar múltiplos usuários de perfis diferentes")
     void salvarEcarregar_devePreservarMultiplosUsuarios() throws IOException {
         UsuarioPersistenciaCSV repo = criarRepositorioComArquivoNovo();
-        repo.salvar(new Cliente("1", "João", "joao@email.com", "123"));
-        repo.salvar(new Administrador("2", "Carlos", "carlos@email.com", "abc", 2, "TI"));
-        repo.salvar(new Funcionario("3", "Ana", "ana@email.com", "456", "Caixa"));
+        Cliente cliente = new Cliente("João", "joao@email.com", "123");
+        Administrador adm = new Administrador("Carlos", "carlos@email.com", "abc", 2, "TI");
+        Funcionario func = new Funcionario("Ana", "ana@email.com", "456", "Caixa");
+        repo.salvar(cliente);
+        repo.salvar(adm);
+        repo.salvar(func);
 
         repo.salvarDados();
         UsuarioPersistenciaCSV repoRecarregado = new UsuarioPersistenciaCSV(arquivoCsv.toString());
 
         assertEquals(3, repoRecarregado.listar().size());
-        assertInstanceOf(Cliente.class, repoRecarregado.buscar("1"));
-        assertInstanceOf(Administrador.class, repoRecarregado.buscar("2"));
-        assertInstanceOf(Funcionario.class, repoRecarregado.buscar("3"));
+        assertInstanceOf(Cliente.class, repoRecarregado.buscar(cliente.getId()));
+        assertInstanceOf(Administrador.class, repoRecarregado.buscar(adm.getId()));
+        assertInstanceOf(Funcionario.class, repoRecarregado.buscar(func.getId()));
     }
 
     @Test
@@ -300,29 +314,32 @@ class UsuarioPersistenciaCSVTest {
     @DisplayName("salvarDados: deve escrever cabeçalho e uma linha por usuário no arquivo")
     void salvarDados_deveEscreverArquivoCorretamente() throws IOException {
         UsuarioPersistenciaCSV repo = criarRepositorioComArquivoNovo();
-        repo.salvar(new Cliente("1", "João", "joao@email.com", "123"));
+        Cliente cliente = new Cliente("João", "joao@email.com", "123");
+        repo.salvar(cliente);
 
         repo.salvarDados();
 
         List<String> linhas = Files.readAllLines(arquivoCsv);
         assertEquals(2, linhas.size());
         assertTrue(linhas.get(0).startsWith("id;nome;login;senha;perfil;ativo"));
-        assertTrue(linhas.get(1).startsWith("1;João;joao@email.com;123;CLIENTE;"));
+        assertTrue(linhas.get(1).startsWith(cliente.getId() + ";João;joao@email.com;123;CLIENTE;"));
     }
 
     @Test
     @DisplayName("salvarDados: deve refletir remoções feitas em memória")
     void salvarDados_deveRefletirDelecao() throws IOException {
         UsuarioPersistenciaCSV repo = criarRepositorioComArquivoNovo();
-        repo.salvar(new Cliente("1", "João", "joao@email.com", "123"));
-        repo.salvar(new Cliente("2", "Maria", "maria@email.com", "456"));
-        repo.deletar("1");
+        Cliente c1 = new Cliente("João", "joao@email.com", "123");
+        Cliente c2 = new Cliente("Maria", "maria@email.com", "456");
+        repo.salvar(c1);
+        repo.salvar(c2);
+        repo.deletar(c1.getId());
 
         repo.salvarDados();
         UsuarioPersistenciaCSV repoRecarregado = new UsuarioPersistenciaCSV(arquivoCsv.toString());
 
         assertEquals(1, repoRecarregado.listar().size());
-        assertNull(repoRecarregado.buscar("1"));
-        assertNotNull(repoRecarregado.buscar("2"));
+        assertNull(repoRecarregado.buscar(c1.getId()));
+        assertNotNull(repoRecarregado.buscar(c2.getId()));
     }
 }

@@ -72,7 +72,7 @@ public class GerenciarUsuariosController {
                 String termo = newValue.toLowerCase();
                 return usuario.getNome().toLowerCase().contains(termo)
                         || usuario.getLogin().toLowerCase().contains(termo)
-                        || usuario.getId().toLowerCase().contains(termo);
+                        || (usuario.getId() != null && usuario.getId().toLowerCase().contains(termo));
             });
         });
 

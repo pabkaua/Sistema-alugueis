@@ -10,7 +10,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="-Infinity" prefHeight="1080.0" prefWidth="1500.0" spacing="24.0" style="-fx-background-color: #0e0d12;" stylesheets="@../../css/telas.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.loja.controllers.funcionario.CadastrarClienteFuncionarioController">
+<VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="-Infinity" prefHeight="1080.0" prefWidth="1500.0" spacing="24.0" style="-fx-background-color: #0e0d12;" stylesheets="@../../css/telas.css" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.loja.controllers.funcionario.CadastrarClienteFuncionarioController">
     <padding>
         <Insets bottom="60.0" left="80.0" right="80.0" top="60.0" />
     </padding>
@@ -28,25 +28,19 @@
             <HBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="0.0" minWidth="0.0" spacing="20.0">
                <children>
                       <VBox spacing="8.0" HBox.hgrow="ALWAYS">
-                          <children>
-                              <Label text="ID" textFill="#a1a1aa">
-                                  <font>
-                                      <Font name="System Bold" size="14.0" />
-                                  </font>
-                              </Label>
-                              <TextField fx:id="campoID" prefHeight="44.0" promptText="Id do cliente" />
-                          </children>
-                      </VBox>
-                  <VBox spacing="8.0" HBox.hgrow="ALWAYS">
                      <children>
-                        <Label text="Nome" textFill="#a1a1aa">
-                           <font>
-                              <Font name="System Bold" size="14.0" />
-                           </font>
-                        </Label>
-                        <TextField fx:id="campoNome" prefHeight="44.0" promptText="Nome completo do cliente" />
+                        <VBox spacing="8.0">
+                           <children>
+                              <Label text="Nome" textFill="#a1a1aa">
+                                 <font>
+                                    <Font name="System Bold" size="14.0" />
+                                 </font>
+                              </Label>
+                              <TextField fx:id="campoNome" prefHeight="44.0" promptText="Nome completo do cliente" />
+                           </children>
+                        </VBox>
                      </children>
-                  </VBox>
+                      </VBox>
                </children>
             </HBox>
                 <VBox spacing="8.0">

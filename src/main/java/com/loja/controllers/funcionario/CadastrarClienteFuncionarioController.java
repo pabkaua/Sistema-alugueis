@@ -16,14 +16,12 @@ public class CadastrarClienteFuncionarioController {
 
     @FXML private Button botaoCadastrar;
     @FXML private Button botaoLimpar;
-    @FXML private TextField campoID;
     @FXML private TextField campoNome;
     @FXML private TextField campoLogin;
     @FXML private PasswordField campoSenha;
     @FXML private PasswordField campoConfirmarSenha;
 
     public void initialize() {
-        campoID.setOnAction(e -> campoID.requestFocus());
         campoNome.setOnAction(e -> campoLogin.requestFocus());
         campoLogin.setOnAction(e -> campoSenha.requestFocus());
         campoSenha.setOnAction(e -> campoConfirmarSenha.requestFocus());
@@ -35,12 +33,11 @@ public class CadastrarClienteFuncionarioController {
     }
 
     private void limparFormulario() {
-        campoID.clear();
         campoNome.clear();
         campoLogin.clear();
         campoSenha.clear();
         campoConfirmarSenha.clear();
-        campoID.requestFocus();
+        campoNome.requestFocus();
     }
 
     private void mostrarInfo(String mensagem) {
@@ -51,13 +48,12 @@ public class CadastrarClienteFuncionarioController {
 
     @FXML
     void cadastrarCliente(ActionEvent event) {
-        String id = campoID.getText().trim();
         String nome = campoNome.getText().trim();
         String login = campoLogin.getText().trim();
         String senha = campoSenha.getText();
         String confirmacao = campoConfirmarSenha.getText();
 
-        if (id.isEmpty() || nome.isEmpty() || login.isEmpty() || senha.isEmpty() || confirmacao.isEmpty()) {
+        if (nome.isEmpty() || login.isEmpty() || senha.isEmpty() || confirmacao.isEmpty()) {
             Alerta.exibirAlertaAviso("Preencha todos os campos para cadastrar o cliente.");
             return;
         }
@@ -70,7 +66,7 @@ public class CadastrarClienteFuncionarioController {
         }
 
         try {
-            Cliente cliente = new Cliente(id, nome, login, senha);
+            Cliente cliente = new Cliente(nome, login, senha);
             cliente.setAtivo(true);
 
             facade.cadastrarCliente(cliente);

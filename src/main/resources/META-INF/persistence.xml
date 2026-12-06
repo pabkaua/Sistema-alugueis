@@ -8,6 +8,7 @@
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
 
         <!-- Registre suas classes @Entity aqui -->
+        <class>com.loja.model.Usuario</class>
         <class>com.loja.model.Administrador</class>
         <class>com.loja.model.Funcionario</class>
         <class>com.loja.model.Cliente</class>

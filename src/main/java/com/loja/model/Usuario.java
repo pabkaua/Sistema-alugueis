@@ -1,13 +1,16 @@
 package com.loja.model;
 import jakarta.persistence.*;
 
-@MappedSuperclass
+@Entity
+@Table(name = "usuario")
+@Inheritance(strategy = InheritanceType.JOINED)
 public abstract class Usuario {
 
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
   private String id;
   private String nome;
+  @Column(unique = true, nullable = false)
   private String login;
   private String senha;
   private boolean ativo;
@@ -37,6 +40,11 @@ public abstract class Usuario {
     return ativo;
   }
 
+  /**
+   * @deprecated Mantido temporariamente apenas para compatibilidade com repositorios CSV e testes em memoria.
+   * Sera removido quando ContratoAluguel/Item/Multa migrarem para JPA.
+   */
+  @Deprecated(forRemoval = true)
   public void setId(String id){
     this.id = id;
   }
@@ -51,5 +59,17 @@ public abstract class Usuario {
   }
   public void setAtivo(boolean ativo) {
     this.ativo = ativo;
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    if (this == o) return true;
+    if (!(o instanceof Usuario other)) return false;
+    return id != null && other.id != null && id.equalsIgnoreCase(other.id);
+  }
+
+  @Override
+  public int hashCode() {
+    return id != null ? id.toLowerCase().hashCode() : System.identityHashCode(this);
   }
 }
