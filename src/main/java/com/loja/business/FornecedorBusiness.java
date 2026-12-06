@@ -20,12 +20,12 @@ public class FornecedorBusiness implements IFornecedorBusiness {
     public void cadastrar(Fornecedor f){
         if (f == null){ // se o objeto foi preenchido
             throw new BusinessException("Não foi possivel cadastrar o objeto fornecedor!");
-        } else if (repo.buscar(f.getId()) != null) { // se ja existe com o id
-            throw new BusinessException("Já existe outro fornecedor com esse ID: " + repo.buscar(f.getId()).getNome());
-        } else if (f.getNome() == null || f.getNome().isBlank()) { // se o nome tá ok
-            throw new BusinessException("Não foi possível cadastrar o fornecedor: Falha no nome");
         } else if (f.getId() == null || f.getId().isBlank()) { // se o id tá ok
             throw new BusinessException("Não foi possível cadastrar o fornecedor: Falha no ID");
+        } else if (f.getNome() == null || f.getNome().isBlank()) { // se o nome tá ok
+            throw new BusinessException("Não foi possível cadastrar o fornecedor: Falha no nome");
+        } else if (repo.buscar(f.getId()) != null) { // se ja existe com o id
+            throw new BusinessException("Já existe outro fornecedor com esse ID: " + repo.buscar(f.getId()).getNome());
         }
 
         boolean nomeExiste = repo.listar()
