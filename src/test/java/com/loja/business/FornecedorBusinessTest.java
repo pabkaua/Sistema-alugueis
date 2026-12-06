@@ -224,4 +224,16 @@ class FornecedorBusinessTest {
                 exception.getMessage()
         );
     }
+
+    @Test
+    void deveDeletarFornecedor() {
+        Fornecedor fornecedor =
+                criarFornecedor("1", "Fornecedor A");
+
+        repository.salvar(fornecedor);
+
+        business.deletar("1");
+
+        assertNull(repository.buscar("1"));
+    }
 }
