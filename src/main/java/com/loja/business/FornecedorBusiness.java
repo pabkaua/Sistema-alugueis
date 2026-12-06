@@ -64,6 +64,14 @@ public class FornecedorBusiness implements IFornecedorBusiness {
         } else if (fornecedor.getNome() == null || fornecedor.getNome().isBlank()){
             throw new BusinessException("Nome do fornecedor inválido!");
         }
+
+        for (Fornecedor outro : repo.listar().values()) {
+            boolean mesmoFornecedor = outro.getId().equalsIgnoreCase(fornecedor.getId());
+            if (!mesmoFornecedor && outro.getNome().equalsIgnoreCase(fornecedor.getNome())) { // se outro já tem esse nome
+                throw new BusinessException("Já existe um fornecedor com o nome: " + fornecedor.getNome());
+            }
+        }
+
         if (!repo.atualizar(fornecedor)){
             throw new BusinessException("Não foi possível atualizar!");
         }
