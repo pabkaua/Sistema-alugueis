@@ -1,5 +1,6 @@
 package com.loja.business;
 
+import com.loja.exceptions.BusinessException;
 import com.loja.model.Administrador;
 import com.loja.model.Cliente;
 import com.loja.model.Funcionario;
@@ -141,6 +142,78 @@ class UsuarioBusinessTest {
         assertEquals("João Novo", atualizado.getNome());
         assertEquals("novo@email.com", atualizado.getLogin());
         assertEquals("456", atualizado.getSenha());
+    }
+
+    @Test
+    @DisplayName("atualizar: deve copiar ativo, inadimplente e historico de Cliente")
+    void atualizar_deveCopiarAtributosDeCliente() {
+        Cliente original = new Cliente("João", "joao@email.com", "123");
+        original.setAtivo(true);
+        business.cadastrar(original);
+
+        Cliente dadosNovos = new Cliente("João", "joao@email.com", "123");
+        dadosNovos.setId(original.getId());
+        dadosNovos.setAtivo(false);
+        dadosNovos.setInadimplente(true);
+        dadosNovos.setHistorico(true);
+        business.atualizar(dadosNovos);
+
+        Cliente atualizado = (Cliente) repositorio.buscar(original.getId());
+        assertFalse(atualizado.isAtivo());
+        assertTrue(atualizado.isInadimplente());
+        assertTrue(atualizado.hasHistorico());
+    }
+
+    @Test
+    @DisplayName("atualizar: deve copiar cargo, historico e ativo de Funcionario")
+    void atualizar_deveCopiarAtributosDeFuncionario() {
+        Funcionario original = new Funcionario("Ana", "ana@email.com", "123", "Atendente");
+        original.setAtivo(true);
+        business.cadastrar(original);
+
+        Funcionario dadosNovos = new Funcionario("Ana", "ana@email.com", "123", "Gerente");
+        dadosNovos.setId(original.getId());
+        dadosNovos.setAtivo(false);
+        dadosNovos.setHistorico(true);
+        business.atualizar(dadosNovos);
+
+        Funcionario atualizado = (Funcionario) repositorio.buscar(original.getId());
+        assertEquals("Gerente", atualizado.getCargo());
+        assertTrue(atualizado.hasHistorico());
+        assertFalse(atualizado.isAtivo());
+    }
+
+    @Test
+    @DisplayName("atualizar: deve copiar nivelAcesso, departamento e ativo de Administrador")
+    void atualizar_deveCopiarAtributosDeAdministrador() {
+        Administrador original = new Administrador("Carlos", "carlos@email.com", "123", 1, "TI");
+        original.setAtivo(true);
+        business.cadastrar(original);
+
+        Administrador dadosNovos = new Administrador("Carlos", "carlos@email.com", "123", 3, "Diretoria");
+        dadosNovos.setId(original.getId());
+        dadosNovos.setAtivo(false);
+        business.atualizar(dadosNovos);
+
+        Administrador atualizado = (Administrador) repositorio.buscar(original.getId());
+        assertEquals(3, atualizado.getNivelAcesso());
+        assertEquals("Diretoria", atualizado.getDepartamento());
+        assertFalse(atualizado.isAtivo());
+    }
+
+    @Test
+    @DisplayName("atualizar: deve lançar BusinessException quando login pertence a outro usuário")
+    void atualizar_deveLancarExcecao_quandoLoginPertenceAOutroUsuario() {
+        Cliente joao = new Cliente("João", "joao@email.com", "123");
+        Cliente maria = new Cliente("Maria", "maria@email.com", "456");
+        business.cadastrar(joao);
+        business.cadastrar(maria);
+
+        Cliente dadosConflitantes = new Cliente("Maria", "JOAO@EMAIL.COM", "456");
+        dadosConflitantes.setId(maria.getId());
+
+        assertThrows(BusinessException.class, () -> business.atualizar(dadosConflitantes));
+        assertEquals("maria@email.com", repositorio.buscar(maria.getId()).getLogin());
     }
 
     @Test

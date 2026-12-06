@@ -2,6 +2,9 @@ package com.loja.business;
 
 import com.loja.business.interfaces.IUsuarioBusiness;
 import com.loja.exceptions.BusinessException;
+import com.loja.model.Administrador;
+import com.loja.model.Cliente;
+import com.loja.model.Funcionario;
 import com.loja.model.Usuario;
 import com.loja.exceptions.PersistenciaException;
 import com.loja.repositories.interfaces.IUsuarioRepository;
@@ -54,14 +57,45 @@ public class UsuarioBusiness implements IUsuarioBusiness {
 
     @Override
     public void atualizar(Usuario dados) {
+        if (dados == null) {
+            throw new BusinessException("Dados do usuário não podem ser nulos.");
+        }
         Usuario existente = usuarioRepository.buscar(dados.getId());
         if (existente == null) {
             throw new BusinessException("Usuário não encontrado");
         }
+        validarConflitoLogin(existente, dados.getLogin());
+
         existente.setNome(dados.getNome());
         existente.setLogin(dados.getLogin());
         existente.setSenha(dados.getSenha());
+        existente.setAtivo(dados.isAtivo());
+        copiarAtributosEspecificos(existente, dados);
+
         usuarioRepository.atualizar(existente);
+    }
+
+    private void validarConflitoLogin(Usuario existente, String novoLogin) {
+        if (novoLogin == null || novoLogin.equalsIgnoreCase(existente.getLogin())) {
+            return;
+        }
+        Usuario comMesmoLogin = usuarioRepository.buscarPorEmail(novoLogin);
+        if (comMesmoLogin != null && !comMesmoLogin.getId().equals(existente.getId())) {
+            throw new BusinessException("Login já cadastrado: " + novoLogin);
+        }
+    }
+
+    private void copiarAtributosEspecificos(Usuario existente, Usuario dados) {
+        if (existente instanceof Cliente clienteExistente && dados instanceof Cliente clienteDados) {
+            clienteExistente.setInadimplente(clienteDados.isInadimplente());
+            clienteExistente.setHistorico(clienteDados.hasHistorico());
+        } else if (existente instanceof Funcionario funcExistente && dados instanceof Funcionario funcDados) {
+            funcExistente.setCargo(funcDados.getCargo());
+            funcExistente.setHistorico(funcDados.hasHistorico());
+        } else if (existente instanceof Administrador admExistente && dados instanceof Administrador admDados) {
+            admExistente.setNivelAcesso(admDados.getNivelAcesso());
+            admExistente.setDepartamento(admDados.getDepartamento());
+        }
     }
 
     @Override
