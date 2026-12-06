@@ -320,4 +320,24 @@ class FornecedorBusinessTest {
                 exception.getMessage()
         );
     }
+
+    @Test
+    void naoDeveAtualizarFornecedorComNomeRepetido() {
+        repository.salvar(criarFornecedor("1", "Fornecedor A"));
+        repository.salvar(criarFornecedor("2", "Fornecedor B"));
+
+        Fornecedor atualizado =
+                criarFornecedor("2", "Fornecedor A");
+
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> business.atualizar(atualizado)
+        );
+
+        assertEquals(
+                "Já existe um fornecedor com o nome: Fornecedor A",
+                exception.getMessage()
+        );
+        assertEquals("Fornecedor B", repository.buscar("2").getNome());
+    }
 }
