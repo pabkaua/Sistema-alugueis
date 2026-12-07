@@ -1,14 +1,36 @@
 package com.loja.model;
+
+import jakarta.persistence.*;
 import java.math.BigDecimal;
 
+@Entity
+@Table(name = "item")
 public class Item {
+    @Id
+    @Column(name = "id", length = 50)
     private String id;
+
+    @Column(name = "nome", nullable = false)
     private String nome;
+
+    @Column(name = "taxa_diaria", precision = 10, scale = 2, nullable = false)
     private BigDecimal taxaDiaria;
+
+    @Column(name = "valor_reposicao", precision = 10, scale = 2, nullable = false)
     private BigDecimal valorReposicao;
+
+    @Column(name = "status", nullable = false)
     private String status;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "categoria_id", nullable = false)
     private Categoria categoria;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "fornecedor_id", nullable = false)
     private Fornecedor fornecedor;
+
+    @Column(name = "historico", nullable = false)
     private boolean historico;
 
     public Item(String id, String nome, BigDecimal taxaDiaria, BigDecimal valorReposicao, String status, Categoria categoria, Fornecedor fornecedor){
