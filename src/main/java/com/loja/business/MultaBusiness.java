@@ -35,14 +35,14 @@ public class MultaBusiness implements IMultaBusiness {
                     "O contrato ainda não possui devolução efetiva.");
         }
 
-        long diasAtraso = calcularDiasAtraso(contrato);
+        Multa multa = montarMulta(contrato);
 
-        if (diasAtraso <= 0) {
+        if (multa == null) {
             throw new IllegalStateException(
                     "Este contrato não possui dias de atraso para aplicação da multa.");
         }
 
-        multaRepository.salvar(montarMulta(contrato));
+        multaRepository.salvar(multa);
     }
 
     @Override
