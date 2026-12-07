@@ -143,7 +143,8 @@ public class ContratosPorClienteController {
 
     private void filtrarClientes() {
         TextField editor = listaClientes.getEditor();
-        String texto = editor.getText() != null ? editor.getText() : ""; // garante nunca ser null
+        String digitado = editor.getText();
+        String texto = digitado == null ? "" : digitado; // nunca null daqui em diante
         String termo = normalizar(texto);
 
         clientesFiltrados.setPredicate(cliente ->
@@ -151,7 +152,8 @@ public class ContratosPorClienteController {
 
         // Se o cliente marcado saiu da lista filtrada, o ComboBox pode apagar o campo.
         // Devolve o que o usuário tinha digitado.
-        if (!texto.equals(editor.getText())) {
+        String atual = editor.getText();
+        if (atual == null || !atual.equals(texto)) {
             editor.setText(texto);
             editor.positionCaret(texto.length());
         }
