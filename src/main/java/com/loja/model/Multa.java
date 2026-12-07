@@ -1,9 +1,17 @@
 package com.loja.model;
 
 import java.math.BigDecimal;
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "multas")
 
 public class Multa {
+    @Id
     private String id;
+
+    @ManyToOne
+    @JoinColumn(name = "contrato_id")
     private ContratoAluguel contrato;
     private String motivo;
     private BigDecimal valorFixo;
@@ -11,6 +19,9 @@ public class Multa {
     private BigDecimal valorTotal;
     private int diasAtraso;
     private String status;
+
+    public Multa() {
+    }
 
     public Multa(String id, ContratoAluguel contrato, String motivo, BigDecimal valorFixo, BigDecimal valorDiario, int diasAtraso, String status){
         this.id = id;
