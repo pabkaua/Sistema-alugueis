@@ -24,6 +24,18 @@ public class ItemBusiness implements IItemBusiness {
     }
 
     public void cadastrar(Item i){
+        if (i == null){
+            throw new BusinessException("Item inválido!");
+        } else if (i.getId() == null || i.getId().isBlank()) {
+            throw new BusinessException("Id do item inválido!");
+        } else if (i.getNome() == null || i.getNome().isBlank()) {
+            throw new BusinessException("Nome do item inválido!");
+        } else if (i.getCategoria() == null || i.getCategoria().getId() == null || i.getCategoria().getId().isBlank()) {
+            throw new BusinessException("Categoria inválida!");
+        } else if (i.getFornecedor() == null || i.getFornecedor().getId() == null || i.getFornecedor().getId().isBlank()) {
+            throw new BusinessException("Fornecedor inválido!");
+        }
+
         if (repo.buscar(i.getId()) != null){
             throw new BusinessException("Item já cadastrado: " + i.getNome());
         }
@@ -34,13 +46,16 @@ public class ItemBusiness implements IItemBusiness {
             throw new BusinessException("Fornecedor não cadastrado: " + i.getFornecedor().getNome());
         }
 
-        if (i.getStatus().isBlank() || i.getStatus() == null){
+        if (i.getStatus() == null || i.getStatus().isBlank()){
             i.setStatus("DISPONIVEL");
         }
         repo.salvar(i);
     }
 
     public Item buscar(String id){
+        if (id == null || id.isBlank()){
+            throw new BusinessException("Id do item inválido!");
+        }
         Item item = repo.buscar(id);
         if(item == null){
             throw new BusinessException("Item não encontrado: " + id);
@@ -79,7 +94,7 @@ public class ItemBusiness implements IItemBusiness {
     }
 
     public void atualizar(Item item){
-        if (item == null){
+        if (item == null || item.getId() == null || item.getId().isBlank()){
             throw new BusinessException("Item inválido!");
         }
         if (!repo.atualizar(item)){
@@ -88,10 +103,14 @@ public class ItemBusiness implements IItemBusiness {
     }
 
     public void deletar(String id){
-        if (repo.buscar(id) == null){
+        if (id == null || id.isBlank()){
+            throw new BusinessException("Id do item inválido!");
+        }
+        Item item = repo.buscar(id);
+        if (item == null){
             throw new BusinessException("Item não encontrado: " + id);
         }
-        if (repo.buscar(id).hasHistorico()){
+        if (item.hasHistorico()){
             throw new BusinessException("O item não pode ser excluido, tem histórico");
         }
         if (!repo.deletar(id)){
