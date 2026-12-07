@@ -50,15 +50,6 @@ public class Aplicacao extends Application {
 
     @Override
     public void stop() {
-        try {
-            if (facade != null) {
-                facade.salvarTudo();
-            }
-            super.stop();
-        } catch (Exception e) {
-            Alerta.exibirAlertaErro("ERRO GRAVE", "Erro ao salvar dados no encerramento: " + e.getMessage());
-        } finally {
-            JPAUtil.close();
-        }
+        JPAUtil.close();
     }
 }

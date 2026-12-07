@@ -117,14 +117,4 @@ public class FornecedorPersistenciaDB implements IFornecedorRepository {
             em.close();
         }
     }
-
-    @Override
-    public void carregarDados() {
-        // sai da interface quando os PersistenciaCSV forem apagados
-    }
-
-    @Override
-    public void salvarDados() {
-        // sai da interface quando os PersistenciaCSV forem apagados
-    }
 }

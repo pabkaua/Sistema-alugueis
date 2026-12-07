@@ -126,16 +126,6 @@ public class ItemPersistenciaDB implements IItemRepository {
         }, "Houve um erro ao deletar o item no banco de dados");
     }
 
-    @Override
-    public void carregarDados() {
-        // sai da interface quando os PersistenciaCSV forem apagados
-    }
-
-    @Override
-    public void salvarDados() {
-        // sai da interface quando os PersistenciaCSV forem apagados
-    }
-
     private void vincularReferencias(EntityManager em, Item item) {
         if (item.getCategoria() != null && item.getCategoria().getId() != null) {
             item.setCategoria(em.getReference(Categoria.class, item.getCategoria().getId().toUpperCase()));

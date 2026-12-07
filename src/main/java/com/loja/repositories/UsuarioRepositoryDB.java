@@ -116,16 +116,6 @@ public class UsuarioRepositoryDB implements IUsuarioRepository {
         }, "Erro ao deletar usuário no banco de dados.");
     }
 
-    @Override
-    public void carregarDados() {
-      // Dados carregados pelo bando de dados
-    }
-
-    @Override
-    public void salvarDados() {
-      // commit para salvar feito pelo banco de dados
-    }
-
     private Map<String, Usuario> mapearPorId(List<? extends Usuario> usuarios) {
         Map<String, Usuario> mapa = new LinkedHashMap<>();
         for (Usuario usuario : usuarios) {
