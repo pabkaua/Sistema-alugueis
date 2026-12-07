@@ -123,12 +123,15 @@ class UsuarioBusinessTest {
     @Test
     @DisplayName("inativo: deve lançar exceção quando usuário não ativo")
     void autenticar_deveLancarExcecao_quandoInativo() {
+        Cliente usuario = new Cliente("Teste", "teste@email.com", "123");
+        usuario.setAtivo(false);
+        business.cadastrar(usuario);
+
+        String login = usuario.getLogin();
+        String senha = usuario.getSenha();
+
         assertThrows(RuntimeException.class,
-                () -> {
-                    Cliente usuario = new Cliente("Teste", "teste@email.com", "123");
-                    business.cadastrar(usuario);
-                    business.autenticar(usuario.getLogin(), usuario.getSenha());
-                });
+                () -> business.autenticar(login, senha));
     }
 
     @Test
