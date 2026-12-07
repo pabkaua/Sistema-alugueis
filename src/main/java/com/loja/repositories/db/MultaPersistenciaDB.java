@@ -1,21 +1,25 @@
 package com.loja.repositories.db;
 
-import com.loja.exceptions.PersistenciaException;
 import com.loja.model.Cliente;
 import com.loja.model.ContratoAluguel;
 import com.loja.model.Multa;
-import com.loja.repositories.JPAUtil;
 import com.loja.repositories.interfaces.IMultaRepository;
-import jakarta.persistence.EntityManager;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.function.Function;
 
-public class MultaPersistenciaDB implements IMultaRepository {
+public class MultaPersistenciaDB
+        extends RepositorioJPATemplate
+        implements IMultaRepository {
+
+    private static final String ERRO_CONSULTA =
+            "Erro ao consultar multas no banco ->";
+
+    private static final String ERRO_GRAVACAO =
+            "Erro ao gravar multas no banco ->";
 
     @Override
     public void salvar(Multa multa) {
@@ -23,9 +27,9 @@ public class MultaPersistenciaDB implements IMultaRepository {
             multa.setId(UUID.randomUUID().toString().toUpperCase());
         }
 
-        executar(entityManager -> {
+        executarTransacao(em -> {
             if (multa.getContrato() != null) {
-                ContratoAluguel contrato = entityManager.find(
+                ContratoAluguel contrato = em.find(
                         ContratoAluguel.class,
                         multa.getContrato().getId()
                 );
@@ -39,33 +43,33 @@ public class MultaPersistenciaDB implements IMultaRepository {
                 multa.setContrato(contrato);
             }
 
-            return entityManager.merge(multa);
-        });
+            return em.merge(multa);
+        }, ERRO_GRAVACAO);
     }
 
     @Override
     public Multa buscar(String id) {
-        return consultar(entityManager ->
-                entityManager.find(Multa.class, id.toUpperCase())
+        return consultar(em ->
+                        em.find(Multa.class, id.toUpperCase()),
+                ERRO_CONSULTA
         );
     }
 
     @Override
     public Map<String, Multa> listar() {
-        return consultar(entityManager -> {
-            List<Multa> multas = entityManager
+        return consultar(em -> {
+            List<Multa> multas = em
                     .createQuery("SELECT m FROM Multa m", Multa.class)
                     .getResultList();
 
             return Collections.unmodifiableMap(paraMapa(multas));
-        });
+        }, ERRO_CONSULTA);
     }
 
     @Override
     public Map<String, Multa> listar(Cliente cliente) {
-        return consultar(entityManager -> {
-            List<Multa> multas = entityManager
-                    .createQuery(
+        return consultar(em -> {
+            List<Multa> multas = em.createQuery(
                             "SELECT m FROM Multa m WHERE m.contrato.cliente.id = :clienteId",
                             Multa.class
                     )
@@ -73,7 +77,7 @@ public class MultaPersistenciaDB implements IMultaRepository {
                     .getResultList();
 
             return paraMapa(multas);
-        });
+        }, ERRO_CONSULTA);
     }
 
     @Override
@@ -87,14 +91,13 @@ public class MultaPersistenciaDB implements IMultaRepository {
                     .getResultList();
 
             return paraMapa(multas);
-        });
+        }, ERRO_CONSULTA);
     }
 
     @Override
     public Map<String, Multa> listar(String status) {
-        return consultar(entityManager -> {
-            List<Multa> multas = entityManager
-                    .createQuery(
+        return consultar(em -> {
+            List<Multa> multas = em.createQuery(
                             "SELECT m FROM Multa m WHERE UPPER(m.status) = UPPER(:status)",
                             Multa.class
                     )
@@ -102,13 +105,13 @@ public class MultaPersistenciaDB implements IMultaRepository {
                     .getResultList();
 
             return paraMapa(multas);
-        });
+        }, ERRO_CONSULTA);
     }
 
     @Override
     public boolean atualizar(Multa multa) {
-        return executar(entityManager -> {
-            Multa existente = entityManager.find(
+        return executarTransacao(em -> {
+            Multa existente = em.find(
                     Multa.class, multa.getId()
             );
 
@@ -116,15 +119,15 @@ public class MultaPersistenciaDB implements IMultaRepository {
                 return false;
             }
 
-            entityManager.merge(multa);
+            em.merge(multa);
             return true;
-        });
+        }, ERRO_GRAVACAO);
     }
 
     @Override
     public boolean deletar(String id) {
-        return executar(entityManager -> {
-            Multa multa = entityManager.find(
+        return executarTransacao(em -> {
+            Multa multa = em.find(
                     Multa.class, id.toUpperCase()
             );
 
@@ -132,45 +135,9 @@ public class MultaPersistenciaDB implements IMultaRepository {
                 return false;
             }
 
-            entityManager.remove(multa);
+            em.remove(multa);
             return true;
-        });
-    }
-
-    private <T> T consultar(Function<EntityManager, T> operacao) {
-        EntityManager entityManager = JPAUtil.getEntityManager();
-
-        try {
-            return operacao.apply(entityManager);
-        } catch (RuntimeException e) {
-            throw new PersistenciaException(
-                    "Erro ao consultar multas no banco ->", e);
-        } finally {
-            entityManager.close();
-        }
-    }
-
-    private <T> T executar(Function<EntityManager, T> operacao) {
-        EntityManager entityManager = JPAUtil.getEntityManager();
-
-        try {
-            entityManager.getTransaction().begin();
-
-            T resultado = operacao.apply(entityManager);
-
-            entityManager.getTransaction().commit();
-
-            return resultado;
-        } catch (RuntimeException e) {
-            if (entityManager.getTransaction().isActive()) {
-                entityManager.getTransaction().rollback();
-            }
-
-            throw new PersistenciaException(
-                    "Erro ao gravar multas no banco ->", e);
-        } finally {
-            entityManager.close();
-        }
+        }, ERRO_GRAVACAO);
     }
 
     private Map<String, Multa> paraMapa(List<Multa> multas) {
