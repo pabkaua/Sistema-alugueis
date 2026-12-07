@@ -36,6 +36,7 @@ public class ContratosPorClienteController {
     private final ObservableList<Cliente> todosClientes = FXCollections.observableArrayList();
     private final FilteredList<Cliente> clientesFiltrados = new FilteredList<>(todosClientes, c -> true);
     private StringConverter<Cliente> conversor;
+    private boolean atualizandoFiltro = false;
 
     @FXML private ComboBox<Cliente> listaClientes;
     @FXML private TableColumn<ContratoAluguel, String> colunaID;
@@ -118,11 +119,25 @@ public class ContratosPorClienteController {
         });
 
         listaClientes.valueProperty().addListener((obs, antigo, novo) -> {
-            if (novo != null) {
-                // escolheu alguém: a próxima abertura da lista volta a mostrar todos
-                Platform.runLater(() -> clientesFiltrados.setPredicate(c -> true));
+            if (atualizandoFiltro) {
+              return;
             }
             carregarContratos(novo);
+        });
+
+        listaClientes.showingProperty().addListener((obs, estavaAberto, abriu) -> {
+          if(abriu) {
+            Cliente selecionado = listaClientes.getValue();
+            atualizandoFiltro = true;
+            try{
+              clientesFiltrados.setPredicate(c -> true);
+              if (selecionado != null){
+                listaClientes.setValue(selecionado);
+              }
+            } finally {
+              atualizandoFiltro = false;
+            }
+          }
         });
     }
 
