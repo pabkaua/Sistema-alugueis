@@ -62,6 +62,7 @@ public class ContratoBusiness implements IContratoBusiness {
         );
 
         cliente.setHistorico(true);
+        item.setHistorico(true);
 
         repo.registrarAluguel(contrato);
         return contrato;

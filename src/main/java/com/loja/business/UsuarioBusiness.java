@@ -112,6 +112,9 @@ public class UsuarioBusiness implements IUsuarioBusiness {
         if (usuario == null || !usuario.getSenha().equals(senha)) {
             throw new BusinessException("Email ou senha inválidos.");
         }
+        if (!usuario.isAtivo()){
+            throw new BusinessException("Usuário inativo! Procure um administrador");
+        }
         return usuario;
     }
 }
