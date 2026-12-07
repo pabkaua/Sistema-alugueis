@@ -1,14 +1,18 @@
 package com.loja.repositories;
+
+import com.loja.exceptions.PersistenciaException;
 import com.loja.model.Cliente;
+import com.loja.model.ContratoAluguel;
 import com.loja.model.Multa;
 import com.loja.repositories.interfaces.IMultaRepository;
-import com.loja.exceptions.PersistenciaException;
 import jakarta.persistence.EntityManager;
-import java.util.function.Function;
-import java.util.UUID;
-import com.loja.model.Multa;
-import com.loja.model.ContratoAluguel;
+
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import java.util.function.Function;
 
 public class MultaPersistenciaDB implements IMultaRepository {
 
@@ -47,27 +51,75 @@ public class MultaPersistenciaDB implements IMultaRepository {
 
     @Override
     public Map<String, Multa> listar() {
-        return Map.of();
+        return consultar(entityManager -> {
+            List<Multa> multas = entityManager
+                    .createQuery("SELECT m FROM Multa m", Multa.class)
+                    .getResultList();
+
+            return Collections.unmodifiableMap(paraMapa(multas));
+        });
     }
 
     @Override
     public Map<String, Multa> listar(Cliente cliente) {
-        return Map.of();
+        return consultar(entityManager -> {
+            List<Multa> multas = entityManager
+                    .createQuery(
+                            "SELECT m FROM Multa m WHERE m.contrato.cliente.id = :clienteId",
+                            Multa.class
+                    )
+                    .setParameter("clienteId", cliente.getId())
+                    .getResultList();
+
+            return paraMapa(multas);
+        });
     }
 
     @Override
     public Map<String, Multa> listar(String status) {
-        return Map.of();
+        return consultar(entityManager -> {
+            List<Multa> multas = entityManager
+                    .createQuery(
+                            "SELECT m FROM Multa m WHERE UPPER(m.status) = UPPER(:status)",
+                            Multa.class
+                    )
+                    .setParameter("status", status)
+                    .getResultList();
+
+            return paraMapa(multas);
+        });
     }
 
     @Override
     public boolean atualizar(Multa multa) {
-        return false;
+        return executar(entityManager -> {
+            Multa existente = entityManager.find(
+                    Multa.class, multa.getId()
+            );
+
+            if (existente == null) {
+                return false;
+            }
+
+            entityManager.merge(multa);
+            return true;
+        });
     }
 
     @Override
     public boolean deletar(String id) {
-        return false;
+        return executar(entityManager -> {
+            Multa multa = entityManager.find(
+                    Multa.class, id.toUpperCase()
+            );
+
+            if (multa == null) {
+                return false;
+            }
+
+            entityManager.remove(multa);
+            return true;
+        });
     }
 
     @Override
@@ -114,5 +166,15 @@ public class MultaPersistenciaDB implements IMultaRepository {
         } finally {
             entityManager.close();
         }
+    }
+
+    private Map<String, Multa> paraMapa(List<Multa> multas) {
+        Map<String, Multa> mapa = new LinkedHashMap<>();
+
+        for (Multa multa : multas) {
+            mapa.put(multa.getId(), multa);
+        }
+
+        return mapa;
     }
 }
