@@ -128,7 +128,7 @@ public class ContratosPorClienteController {
 
     private void filtrarClientes() {
         TextField editor = listaClientes.getEditor();
-        String texto = editor.getText() != ? editor.getText() : ""; // garante nunca ser null
+        String texto = editor.getText() != null ? editor.getText() : ""; // garante nunca ser null
         String termo = normalizar(texto);
 
         clientesFiltrados.setPredicate(cliente ->
