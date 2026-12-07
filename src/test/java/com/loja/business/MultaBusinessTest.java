@@ -139,4 +139,80 @@ class MultaBusinessTest {
 
         assertThrows(RuntimeException.class, () -> business.deletarMulta("5"));
     }
+
+    @Test
+    @DisplayName("calcularAtraso: deve calcular corretamente a multa de 5 dias")
+    void calcularAtraso_deveRetornarValorCorreto() {
+        BigDecimal resultado = business.calcularAtraso(contratoComAtraso);
+
+        assertEquals(new BigDecimal("47.50"), resultado);
+    }
+
+    @Test
+    @DisplayName("calcularAtraso: deve retornar zero quando não houver atraso")
+    void calcularAtraso_deveRetornarZero_semAtraso() {
+        assertEquals(BigDecimal.ZERO,
+                business.calcularAtraso(contratoEmDia));
+    }
+
+    @Test
+    @DisplayName("calcularAtraso: deve retornar zero para contrato nulo")
+    void calcularAtraso_deveRetornarZero_contratoNulo() {
+        assertEquals(BigDecimal.ZERO,
+                business.calcularAtraso(null));
+    }
+
+    @Test
+    @DisplayName("calcularAtraso: deve calcular multa estimada sem devolução")
+    void calcularAtraso_deveCalcularSemDevolucao() {
+        contratoComAtraso.setDataEfetivaDevolucao(null);
+
+        contratoComAtraso.setDataPrevDevolucao(
+                LocalDate.now(java.time.ZoneId.of("America/Sao_Paulo"))
+                        .minusDays(5));
+
+        assertEquals(new BigDecimal("47.50"),
+                business.calcularAtraso(contratoComAtraso));
+    }
+
+    @Test
+    @DisplayName("aplicar: deve impedir multa sem devolução efetiva")
+    void aplicar_deveImpedirMultaSemDevolucao() {
+        contratoComAtraso.setDataEfetivaDevolucao(null);
+
+        assertThrows(IllegalStateException.class,
+                () -> business.aplicar(contratoComAtraso));
+
+        assertTrue(repositorio.listar().isEmpty());
+    }
+
+    @Test
+    @DisplayName("listarPorCliente: não deve retornar multas de outros clientes")
+    void listarPorCliente_deveSepararClientes() {
+        Cliente outroCliente = new Cliente(
+                "Outro Cliente", "outro@email.com", "456");
+        outroCliente.setId("c2");
+
+        contratoEmDia.setCliente(outroCliente);
+
+        Multa m1 = new Multa("1", contratoComAtraso, "Atraso",
+                new BigDecimal("20.00"),
+                new BigDecimal("5.50"), 5, "QUITADA");
+
+        Multa m2 = new Multa("2", contratoEmDia, "Atraso",
+                new BigDecimal("20.00"),
+                new BigDecimal("5.50"), 2, "PENDENTE");
+
+        repositorio.salvar(m1);
+        repositorio.salvar(m2);
+
+        Map<String, Multa> resultado = business.listarPorCliente("c1");
+
+        assertEquals(1, resultado.size());
+        assertTrue(resultado.containsKey("1"));
+        assertFalse(resultado.containsKey("2"));
+
+        assertFalse(business.possuiMultaPendente("c1"));
+        assertTrue(business.possuiMultaPendente("c2"));
+    }
 }
