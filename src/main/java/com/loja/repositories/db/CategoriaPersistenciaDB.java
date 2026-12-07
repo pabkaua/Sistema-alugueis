@@ -74,18 +74,6 @@ public class CategoriaPersistenciaDB implements ICategoriaRepository {
         });
     }
 
-    // os dados ficam no banco e são lidos sob demanda: não há carga para memória
-    @Override
-    public void carregarDados() {
-        // intencionalmente vazio
-    }
-
-    // cada operação já é gravada com commit no próprio método: não há o que salvar em lote
-    @Override
-    public void salvarDados() {
-        // intencionalmente vazio
-    }
-
     // executa uma leitura sem transação
     private <T> T consultar(Function<EntityManager, T> operacao) {
         EntityManager entityManager = JPAUtil.getEntityManager();

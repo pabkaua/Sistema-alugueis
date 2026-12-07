@@ -100,7 +100,6 @@ public class MultaPersistenciaCSV implements IMultaRepository {
         return false;
     }
 
-    @Override
     public void carregarDados() {
         File arquivo = new File(this.caminhoArquivo);
         if (!arquivo.exists()) {
@@ -139,7 +138,6 @@ public class MultaPersistenciaCSV implements IMultaRepository {
         }
     }
 
-    @Override
     public void salvarDados() {
         try (BufferedWriter escritor = new BufferedWriter(new FileWriter(this.caminhoArquivo))) {
             escritor.write("id;contratoId;motivo;valorFixo;valorDiario;valorTotal;diasAtraso;status");

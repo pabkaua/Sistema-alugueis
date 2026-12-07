@@ -5,14 +5,8 @@ import com.loja.exceptions.BusinessException;
 import com.loja.padraofacade.interfaces.ILojaFacade;
 import com.loja.business.interfaces.*;
 import com.loja.model.*;
-import com.loja.repositories.csv.ContratoPersistenciaCSV;
-import com.loja.repositories.csv.ItemPersistenciaCSV;
-import com.loja.repositories.db.CategoriaPersistenciaDB;
-import com.loja.repositories.db.FornecedorPersistenciaDB;
-import com.loja.repositories.db.MultaPersistenciaDB;
-import com.loja.repositories.db.UsuarioRepositoryDB;
+import com.loja.repositories.*;
 import com.loja.repositories.interfaces.*;
-import com.loja.repositories.ItemPersistenciaDB;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -42,8 +36,8 @@ public class LojaFacade implements ILojaFacade{
         IItemRepository itemR = new ItemPersistenciaDB();
         ICategoriaRepository categoriaR = new CategoriaPersistenciaDB();
         IFornecedorRepository fornecedorR = new FornecedorPersistenciaDB();
-        IContratoRepository contratoR = new ContratoPersistenciaCSV("dados/contratos.csv");
-        IMultaRepository multaR = new MultaPersistenciaDB();
+        IContratoRepository contratoR = new ContratoPersistenciaDB();
+        IMultaRepository multaR = new MultaPersistenciaCSV("dados/multas.csv");
 
         // camada de negócio
         IUsuarioBusiness usuarioB = new UsuarioBusiness(usuarioR);

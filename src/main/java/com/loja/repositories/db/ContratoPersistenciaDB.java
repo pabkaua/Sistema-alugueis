@@ -152,16 +152,4 @@ public class ContratoPersistenciaDB implements IContratoRepository {
             em.close();
         }
     }
-
-    @Override
-    public void carregarDados() {
-        // tem que tirar esse metodo quando excluir os persistenciaCSV, não tirei pq vai da erro de falta de implementação de metodos da interface
-        // assim que tudo estiver pronto, apagar persistenciasCSV, ajustar a interface, remover esses metodos e retirar da camada business
-    }
-
-    @Override
-    public void salvarDados() {
-        // tem que tirar esse metodo quando excluir os persistenciaCSV, não tirei pq vai da erro de falta de implementação de metodos da interface
-        // assim que tudo estiver pronto, apagar persistenciasCSV, ajustar a interface, remover esses metodos e retirar da camada business
-    }
 }

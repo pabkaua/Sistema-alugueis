@@ -117,12 +117,4 @@ public class ItemBusiness implements IItemBusiness {
             throw new BusinessException("Houve algum erro ao deletar o item");
         }
     }
-
-    public void salvarDados(){
-        try{
-            this.repo.salvarDados();
-        } catch (PersistenciaException e){
-            throw new BusinessException("Erro ao salvar dados" + e.getMessage());
-        }
-    }
 }
