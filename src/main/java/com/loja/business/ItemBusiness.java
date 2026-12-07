@@ -2,10 +2,10 @@ package com.loja.business;
 
 import com.loja.business.interfaces.IItemBusiness;
 import com.loja.exceptions.BusinessException;
+import com.loja.exceptions.PersistenciaException;
 import com.loja.model.Categoria;
 import com.loja.model.Fornecedor;
 import com.loja.model.Item;
-import com.loja.exceptions.PersistenciaException;
 import com.loja.repositories.interfaces.ICategoriaRepository;
 import com.loja.repositories.interfaces.IFornecedorRepository;
 import com.loja.repositories.interfaces.IItemRepository;
@@ -161,8 +161,10 @@ public class ItemBusiness implements IItemBusiness {
         if (item.hasHistorico()){
             throw new BusinessException("O item não pode ser excluido, tem histórico");
         }
-        if (!repo.deletar(id)){
-            throw new BusinessException("Houve algum erro ao deletar o item");
+        try {
+            repo.deletar(id);
+        } catch (PersistenciaException e) {
+            throw new BusinessException("Não foi possível excluir o item");
         }
     }
 }

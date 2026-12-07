@@ -2,11 +2,13 @@ package com.loja.business;
 
 import com.loja.business.interfaces.IContratoBusiness;
 import com.loja.business.interfaces.IItemBusiness;
+import com.loja.business.interfaces.IMultaBusiness;
 import com.loja.business.interfaces.IUsuarioBusiness;
 import com.loja.exceptions.BusinessException;
 import com.loja.model.Cliente;
 import com.loja.model.ContratoAluguel;
 import com.loja.model.Item;
+import com.loja.model.Multa;
 import com.loja.repositories.interfaces.IContratoRepository;
 
 import java.math.BigDecimal;
@@ -21,11 +23,13 @@ public class ContratoBusiness implements IContratoBusiness {
     private final IContratoRepository repo;
     private final IItemBusiness itemBusiness;
     private final IUsuarioBusiness usuarioBusiness;
+    private final IMultaBusiness multaBusiness;
 
-    public ContratoBusiness(IContratoRepository repo, IItemBusiness itemBusiness, IUsuarioBusiness usuarioBusiness) {
+    public ContratoBusiness(IContratoRepository repo, IItemBusiness itemBusiness, IUsuarioBusiness usuarioBusiness, IMultaBusiness multaBusiness) {
         this.repo = repo;
         this.itemBusiness = itemBusiness;
         this.usuarioBusiness = usuarioBusiness;
+        this.multaBusiness = multaBusiness;
     }
 
     @Override
@@ -36,6 +40,9 @@ public class ContratoBusiness implements IContratoBusiness {
         }
         if (cliente.isInadimplente()) {
             throw new BusinessException("Cliente inadimplente. Quite as multas pendentes para realizar um novo aluguel.");
+        }
+        if (multaBusiness.possuiMultaPendente(clienteId)) {
+            throw new BusinessException("Cliente Inadimplente. Quite as multas pendentes para realizar um novo aluguel.");
         }
 
         Item item = itemBusiness.buscar(itemId);
@@ -89,7 +96,8 @@ public class ContratoBusiness implements IContratoBusiness {
         // libera o item de volta para disponível
         contrato.getItem().setStatus("DISPONIVEL");
 
-        if (!repo.registrarDevolucao(contrato)) {
+        Multa multa = multaBusiness.montarMulta(contrato);
+        if (!repo.registrarDevolucao(contrato, multa)) {
             throw new BusinessException("Contrato não encontrado.");
         }
         return contrato;

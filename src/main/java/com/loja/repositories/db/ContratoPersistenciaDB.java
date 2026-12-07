@@ -3,10 +3,12 @@ package com.loja.repositories.db;
 import com.loja.model.Cliente;
 import com.loja.model.ContratoAluguel;
 import com.loja.model.Item;
+import com.loja.model.Multa;
 import com.loja.repositories.interfaces.IContratoRepository;
 import jakarta.persistence.TypedQuery;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -57,7 +59,7 @@ public class ContratoPersistenciaDB
     }
 
     @Override
-    public boolean registrarDevolucao(ContratoAluguel contrato) {
+    public boolean registrarDevolucao(ContratoAluguel contrato, Multa multa) {
         return executarTransacao(em -> {
 
             if (em.find(ContratoAluguel.class, contrato.getId()) == null) {
@@ -74,8 +76,14 @@ public class ContratoPersistenciaDB
                 );
             }
 
-            em.merge(contrato);
+            ContratoAluguel gerenciado = em.merge(contrato);
             item.setStatus(contrato.getItem().getStatus());
+
+            if (multa != null) {
+                multa.setId(UUID.randomUUID().toString().toUpperCase());
+                multa.setContrato(gerenciado);
+                em.persist(multa);
+            }
 
             return true;
 

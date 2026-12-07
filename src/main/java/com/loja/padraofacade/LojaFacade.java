@@ -44,8 +44,8 @@ public class LojaFacade implements ILojaFacade{
         ICategoriaBusiness categoriaB = new CategoriaBusiness(categoriaR);
         IFornecedorBusiness fornecedorB = new FornecedorBusiness(fornecedorR);
         IItemBusiness itemB = new ItemBusiness(itemR, categoriaR, fornecedorR);
-        IContratoBusiness contratoB = new ContratoBusiness(contratoR, itemB, usuarioB);
         IMultaBusiness multaB = new MultaBusiness(multaR);
+        IContratoBusiness contratoB = new ContratoBusiness(contratoR, itemB, usuarioB, multaB);
 
         this.usuarioBusiness = usuarioB;
         this.itemBusiness = itemB;
@@ -209,11 +209,7 @@ public class LojaFacade implements ILojaFacade{
     @Override
     public ContratoAluguel processarDevolucao(String contratoId) {
         if (contratoId == null || contratoId.trim().isEmpty()) throw new IllegalArgumentException("ID inválido para processar devolução.");
-        ContratoAluguel contrato = contratoBusiness.processarDevolucao(contratoId);
-        if(multaBusiness.calcularAtraso(contrato).compareTo(BigDecimal.ZERO) > 0){
-            multaBusiness.aplicar(contrato);
-        }
-        return contrato;
+        return contratoBusiness.processarDevolucao(contratoId);
     }
 
     @Override

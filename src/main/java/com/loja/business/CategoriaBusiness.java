@@ -2,6 +2,7 @@ package com.loja.business;
 
 import com.loja.business.interfaces.ICategoriaBusiness;
 import com.loja.exceptions.BusinessException;
+import com.loja.exceptions.PersistenciaException;
 import com.loja.model.Categoria;
 import com.loja.repositories.interfaces.ICategoriaRepository;
 
@@ -66,13 +67,19 @@ public class CategoriaBusiness implements ICategoriaBusiness {
     }
 
     public void deletar(String id){
-        if (repo.buscar(id) == null || id.isBlank()){
+        if (id == null || id.isBlank()){
             throw new BusinessException("Categoria não encontrada: " + id);
-        } else if (repo.buscar(id).hasHistorico()){
-            throw new BusinessException("A categoria não pode ser excluida, tem histórico");
-        } else if (repo.listar().values().stream().noneMatch(cat -> cat.getId().equals(id))){
-            throw new BusinessException("Não existe uma categoria com esse id");
         }
-        repo.deletar(id);
+        Categoria categoria = repo.buscar(id);
+        if (categoria == null){
+            throw new BusinessException("Categoria não encontrada: " + id);
+        } else if (categoria.hasHistorico()){
+            throw new BusinessException("A categoria não pode ser excluida, tem histórico");
+        }
+        try {
+            repo.deletar(id);
+        } catch (PersistenciaException e) {
+            throw new BusinessException("Não é possível excluir a categoria: existem itens vinculados a ela.");
+        }
     }
 }

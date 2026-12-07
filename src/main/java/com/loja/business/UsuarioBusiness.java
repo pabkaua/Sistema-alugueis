@@ -2,11 +2,11 @@ package com.loja.business;
 
 import com.loja.business.interfaces.IUsuarioBusiness;
 import com.loja.exceptions.BusinessException;
+import com.loja.exceptions.PersistenciaException;
 import com.loja.model.Administrador;
 import com.loja.model.Cliente;
 import com.loja.model.Funcionario;
 import com.loja.model.Usuario;
-import com.loja.exceptions.PersistenciaException;
 import com.loja.repositories.interfaces.IUsuarioRepository;
 
 import java.util.Map;
@@ -103,7 +103,11 @@ public class UsuarioBusiness implements IUsuarioBusiness {
         if (usuarioRepository.buscar(id) == null) {
             throw new BusinessException("Usuário não encontrado: " + id);
         }
-        usuarioRepository.deletar(id);
+        try {
+            usuarioRepository.deletar(id);
+        } catch (PersistenciaException e) {
+            throw new BusinessException("Não é possível excluir o usuário: existem contratos vinculados a ele. Inative-o.");
+        }
     }
 
     @Override

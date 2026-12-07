@@ -2,6 +2,7 @@ package com.loja.repositories.interfaces;
 
 import com.loja.model.Cliente;
 import com.loja.model.ContratoAluguel;
+import com.loja.model.Multa;
 
 import java.util.Map;
 
@@ -15,5 +16,6 @@ public interface IContratoRepository {
     boolean atualizar(ContratoAluguel contrato);
     boolean deletar(String id);
     void registrarAluguel(ContratoAluguel contrato);
-    boolean registrarDevolucao(ContratoAluguel contrato);
+    // A multa (pode ser null) é gravada na mesma transação da devolução
+    boolean registrarDevolucao(ContratoAluguel contrato, Multa multa);
 }

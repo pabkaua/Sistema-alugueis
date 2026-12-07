@@ -9,6 +9,8 @@ import java.util.Map;
 public interface IMultaBusiness{
 
     void aplicar(ContratoAluguel contrato);
+    // Monta a multa de atraso sem gravá-la; devolve null se não houver atraso
+    Multa montarMulta(ContratoAluguel contrato);
     void quitar(String multaId);
     Map<String, Multa> listarPorCliente(String clienteId);
     BigDecimal calcularAtraso(ContratoAluguel contrato);

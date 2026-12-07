@@ -2,6 +2,7 @@ package com.loja.business;
 
 import com.loja.business.interfaces.IFornecedorBusiness;
 import com.loja.exceptions.BusinessException;
+import com.loja.exceptions.PersistenciaException;
 import com.loja.model.Fornecedor;
 import com.loja.repositories.interfaces.IFornecedorRepository;
 import java.util.Map;
@@ -85,6 +86,10 @@ public class FornecedorBusiness implements IFornecedorBusiness {
         } else if (fornecedor.hasHistorico()){
             throw new BusinessException("O fornecedor não pode ser excluído, tem histórico");
         }
-        repo.deletar(id);
+        try {
+            repo.deletar(id);
+        } catch (PersistenciaException e) {
+            throw new BusinessException("Não é possível excluir o fornecedor: existem itens vinculados a ele.");
+        }
     }
 }

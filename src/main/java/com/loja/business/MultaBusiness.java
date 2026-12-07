@@ -42,7 +42,22 @@ public class MultaBusiness implements IMultaBusiness {
                     "Este contrato não possui dias de atraso para aplicação da multa.");
         }
 
-        Multa novaMulta = new Multa(
+        multaRepository.salvar(montarMulta(contrato));
+    }
+
+    @Override
+    public Multa montarMulta(ContratoAluguel contrato) {
+        if (contrato == null || contrato.getDataEfetivaDevolucao() == null) {
+            return null;
+        }
+
+        long diasAtraso = calcularDiasAtraso(contrato);
+
+        if (diasAtraso <= 0) {
+            return null;
+        }
+
+        return new Multa(
                 null,
                 contrato,
                 "Atraso na devolução do item",
@@ -51,8 +66,6 @@ public class MultaBusiness implements IMultaBusiness {
                 (int) diasAtraso,
                 "PENDENTE"
         );
-
-        multaRepository.salvar(novaMulta);
     }
 
     @Override
@@ -177,8 +190,7 @@ public class MultaBusiness implements IMultaBusiness {
         boolean deletado = multaRepository.deletar(id);
 
         if (!deletado) {
-            throw new MultaNaoEncontradaException(
-                    "Não foi possível deletar: Multa não encontrada com o ID: " + id);
+            throw new MultaNaoEncontradaException("Não foi possível deletar: Multa não encontrada com o ID: " + id);
         }
     }
 }

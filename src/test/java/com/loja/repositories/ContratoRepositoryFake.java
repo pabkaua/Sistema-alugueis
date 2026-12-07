@@ -2,6 +2,7 @@ package com.loja.repositories;
 
 import com.loja.model.Cliente;
 import com.loja.model.ContratoAluguel;
+import com.loja.model.Multa;
 import com.loja.repositories.interfaces.IContratoRepository;
 
 import java.util.Collections;
@@ -12,6 +13,9 @@ import java.util.stream.Collectors;
 public class ContratoRepositoryFake implements IContratoRepository {
 
     private Map<String, ContratoAluguel> contratos = new HashMap<>();
+
+    // Última multa recebida em registrarDevolucao (para os testes conferirem)
+    public Multa multaGravada;
 
     @Override
     public void salvar(ContratoAluguel contrato) {
@@ -27,7 +31,8 @@ public class ContratoRepositoryFake implements IContratoRepository {
     }
 
     @Override
-    public boolean registrarDevolucao(ContratoAluguel contrato) {
+    public boolean registrarDevolucao(ContratoAluguel contrato, Multa multa) {
+        multaGravada = multa;
         return atualizar(contrato);
     }
 

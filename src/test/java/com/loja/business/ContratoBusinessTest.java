@@ -1,5 +1,6 @@
 package com.loja.business;
 
+import com.loja.business.interfaces.IMultaBusiness;
 import com.loja.model.*;
 import com.loja.repositories.*;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,6 +25,7 @@ class ContratoBusinessTest {
     private UsuarioRepositoryFake usuarioRepo;
     private CategoriaRepositoryFake categoriaRepo;
     private FornecedorRepositoryFake fornecedorRepo;
+    private MultaRepositoryFake multaRepo;
 
     private ContratoBusiness business;
 
@@ -39,10 +41,13 @@ class ContratoBusinessTest {
         usuarioRepo = new UsuarioRepositoryFake();
         categoriaRepo = new CategoriaRepositoryFake();
         fornecedorRepo = new FornecedorRepositoryFake();
+        multaRepo = new MultaRepositoryFake();
 
         ItemBusiness itemBusiness = new ItemBusiness(itemRepo, categoriaRepo, fornecedorRepo);
         UsuarioBusiness usuarioBusiness = new UsuarioBusiness(usuarioRepo);
-        business = new ContratoBusiness(contratoRepo, itemBusiness, usuarioBusiness);
+        IMultaBusiness multaBusiness = new MultaBusiness(multaRepo);
+
+        business = new ContratoBusiness(contratoRepo, itemBusiness, usuarioBusiness, multaBusiness);
 
         // cliente adimplente
         clienteAdimplente = new Cliente("João", "joao@email.com", "123");
@@ -130,6 +135,57 @@ class ContratoBusinessTest {
         assertThrows(RuntimeException.class, () ->
                 business.registrarAluguel(clienteId, "INVALIDO", retirada, devolucao)
         );
+    }
+
+    @Test
+    @DisplayName("registrarAluguel: multa PENDENTE bloqueia e multa QUITADA libera")
+    void registrarAluguel_multaPendenteBloqueia_quitadaLibera() {
+        ContratoAluguel antigo = new ContratoAluguel(
+                "C0",
+                clienteAdimplente,
+                itemAlugado,
+                LocalDate.now().minusDays(10),
+                LocalDate.now().minusDays(5),
+                LocalDate.now(),
+                new BigDecimal("100.00"),
+                "ENCERRADO"
+        );
+
+        Multa multa = new Multa("M1", antigo, "Atraso", new BigDecimal("20.00"), new BigDecimal("5.50"), 5, "PENDENTE");
+        multaRepo.salvar(multa);
+
+        LocalDate retirada = LocalDate.now();
+        assertThrows(com.loja.exceptions.BusinessException.class,
+                () -> business.registrarAluguel(clienteAdimplente.getId(), "I1", retirada, retirada.plusDays(2)));
+
+        multa.setStatus("QUITADA");
+        assertNotNull(business.registrarAluguel(clienteAdimplente.getId(), "I1", retirada, retirada.plusDays(2)));
+    }
+
+    @Test
+    @DisplayName("processarDevolucao: com atraso deve enviar a multa para o repositório")
+    void processarDevolucao_comAtraso_deveGravarMultaJuntoComDevolucao() {
+        ContratoAluguel contrato = business.registrarAluguel(clienteAdimplente.getId(), "I1",
+                LocalDate.now().minusDays(10), LocalDate.now().minusDays(3));
+
+        business.processarDevolucao(contrato.getId());
+
+        Multa multa = contratoRepo.multaGravada;
+        assertNotNull(multa);
+        assertEquals(3, multa.getDiasAtraso());
+        assertEquals("PENDENTE", multa.getStatus());
+        assertEquals(0, new BigDecimal("36.50").compareTo(multa.getValorTotal()));
+    }
+
+    @Test
+    @DisplayName("processarDevolucao: no prazo não deve gerar multa")
+    void processarDevolucao_noPrazo_naoDeveGerarMulta() {
+        ContratoAluguel contrato = business.registrarAluguel(clienteAdimplente.getId(), "I1",
+                LocalDate.now(), LocalDate.now().plusDays(3));
+
+        business.processarDevolucao(contrato.getId());
+
+        assertNull(contratoRepo.multaGravada);
     }
 
     // processarDevolucao
