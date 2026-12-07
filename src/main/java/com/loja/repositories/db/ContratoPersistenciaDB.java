@@ -3,6 +3,7 @@ package com.loja.repositories.db;
 import com.loja.exceptions.PersistenciaException;
 import com.loja.model.Cliente;
 import com.loja.model.ContratoAluguel;
+import com.loja.model.Item;
 import com.loja.repositories.JPAUtil;
 import com.loja.repositories.interfaces.IContratoRepository;
 import jakarta.persistence.EntityManager;
@@ -28,6 +29,68 @@ public class ContratoPersistenciaDB implements IContratoRepository {
                 em.getTransaction().rollback();
             }
             throw new PersistenciaException("Houve um erro ao salvar o contrato no banco de dados", e);
+        } finally {
+            em.close();
+        }
+    }
+
+    @Override
+    public void registrarAluguel(ContratoAluguel contrato) {
+        EntityManager em = JPAUtil.getEntityManager();
+
+        try {
+            em.getTransaction().begin();
+
+            Item item = em.find(Item.class, contrato.getItem().getId());
+            Cliente cliente = em.find(Cliente.class, contrato.getCliente().getId());
+            if (item == null || cliente == null) {
+                throw new IllegalStateException("Item ou cliente do contrato não encontrado no banco de dados");
+            }
+
+            // as alterações abaixo entram no mesmo commit
+            item.setStatus(contrato.getItem().getStatus());
+            cliente.setHistorico(contrato.getCliente().hasHistorico());
+            contrato.setItem(item);
+            contrato.setCliente(cliente);
+
+            em.persist(contrato);
+            em.getTransaction().commit();
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw new PersistenciaException("Houve um erro ao registrar o aluguel no banco de dados", e);
+        } finally {
+            em.close();
+        }
+    }
+
+    @Override
+    public boolean registrarDevolucao(ContratoAluguel contrato) {
+        EntityManager em = JPAUtil.getEntityManager();
+
+        try {
+            em.getTransaction().begin();
+
+            if (em.find(ContratoAluguel.class, contrato.getId()) == null) {
+                em.getTransaction().rollback();
+                return false;
+            }
+            Item item = em.find(Item.class, contrato.getItem().getId());
+            if (item == null) {
+                throw new IllegalStateException("Item do contrato não encontrado no banco de dados");
+            }
+
+            em.merge(contrato);
+            item.setStatus(contrato.getItem().getStatus());
+
+            em.getTransaction().commit();
+            return true;
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw new PersistenciaException("Houve um erro ao registrar a devolução no banco de dados", e);
         } finally {
             em.close();
         }

@@ -14,4 +14,6 @@ public interface IContratoRepository {
     Map<String, ContratoAluguel> listar(String status);
     boolean atualizar(ContratoAluguel contrato);
     boolean deletar(String id);
+    void registrarAluguel(ContratoAluguel contrato);
+    boolean registrarDevolucao(ContratoAluguel contrato);
 }

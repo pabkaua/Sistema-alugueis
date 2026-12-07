@@ -19,6 +19,19 @@ public class ContratoRepositoryFake implements IContratoRepository {
     }
 
     @Override
+    public void registrarAluguel(ContratoAluguel contrato) {
+        if (contrato.getId() == null) {
+            contrato.setId(java.util.UUID.randomUUID().toString());
+        }
+        contratos.put(contrato.getId(), contrato);
+    }
+
+    @Override
+    public boolean registrarDevolucao(ContratoAluguel contrato) {
+        return atualizar(contrato);
+    }
+
+    @Override
     public ContratoAluguel buscar(String id) {
         return contratos.get(id);
     }
@@ -52,13 +65,5 @@ public class ContratoRepositoryFake implements IContratoRepository {
     @Override
     public boolean deletar(String id) {
         return contratos.remove(id) != null;
-    }
-
-    @Override public void carregarDados() {
-        // vazio de propósito: memória falsa
-    }
-
-    @Override public void salvarDados() {
-        // vazio de propósito: memória falsa
     }
 }

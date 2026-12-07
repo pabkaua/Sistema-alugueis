@@ -5,7 +5,7 @@ import com.loja.exceptions.BusinessException;
 import com.loja.padraofacade.interfaces.ILojaFacade;
 import com.loja.business.interfaces.*;
 import com.loja.model.*;
-import com.loja.repositories.*;
+import com.loja.repositories.db.*;
 import com.loja.repositories.interfaces.*;
 
 import java.math.BigDecimal;
@@ -37,7 +37,7 @@ public class LojaFacade implements ILojaFacade{
         ICategoriaRepository categoriaR = new CategoriaPersistenciaDB();
         IFornecedorRepository fornecedorR = new FornecedorPersistenciaDB();
         IContratoRepository contratoR = new ContratoPersistenciaDB();
-        IMultaRepository multaR = new MultaPersistenciaCSV("dados/multas.csv");
+        IMultaRepository multaR = new MultaPersistenciaDB();
 
         // camada de negócio
         IUsuarioBusiness usuarioB = new UsuarioBusiness(usuarioR);
@@ -268,10 +268,8 @@ public class LojaFacade implements ILojaFacade{
 
     @Override
     public void atualizarItem(Item item) {
-        Item existente = itemBusiness.buscar(item.getId());
-        if (!existente.getStatus().equals(item.getStatus())) {
-            throw new IllegalStateException("Status do item só pode ser alterado através de aluguel ou devolução.");
-        }
+        if (item == null) throw new IllegalArgumentException("Item inválido para atualização.");
+        // o status e o histórico não são editáveis aqui: o Business mantém os valores do banco
         itemBusiness.atualizar(item);
     }
 
@@ -346,12 +344,14 @@ public class LojaFacade implements ILojaFacade{
     public void aplicarMulta(ContratoAluguel contrato) {
         if (contrato == null) throw new IllegalArgumentException("Não é possível aplicar multa sobre um contrato nulo.");
         multaBusiness.aplicar(contrato);
+        contrato.getCliente().setInadimplente(true);
     }
 
     @Override
     public void quitarMulta(String multaId) {
         if (multaId == null || multaId.trim().isEmpty()) throw new IllegalArgumentException("ID inválido para quitação de multa.");
         multaBusiness.quitar(multaId);
+        multaBusiness.buscar(multaId).getContrato().getCliente().setInadimplente(false);
     }
 
     @Override
@@ -400,25 +400,5 @@ public class LojaFacade implements ILojaFacade{
             multa.setContrato(contrato);
             multaBusiness.atualizar(multa);
         }
-    }
-
-    public void salvarTudo() {
-        try { usuarioBusiness.salvarDados(); }
-        catch (BusinessException e) { LOGGER.severe("Erro ao salvar usuários: " + e.getMessage()); }
-
-        try { itemBusiness.salvarDados(); }
-        catch (BusinessException e) { LOGGER.severe("Erro ao salvar itens: " + e.getMessage()); }
-
-        try { categoriaBusiness.salvarDados(); }
-        catch (BusinessException e) { LOGGER.severe("Erro ao salvar categorias: " + e.getMessage()); }
-
-        try { fornecedorBusiness.salvarDados(); }
-        catch (BusinessException e) { LOGGER.severe("Erro ao salvar fornecedores: " + e.getMessage()); }
-
-        try { contratoBusiness.salvarDados(); }
-        catch (BusinessException e) { LOGGER.severe("Erro ao salvar contratos: " + e.getMessage()); }
-
-        try { multaBusiness.salvarDados(); }
-        catch (BusinessException e) { LOGGER.severe("Erro ao salvar multas: " + e.getMessage()); }
     }
 }

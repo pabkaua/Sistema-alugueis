@@ -131,6 +131,32 @@ class ItemBusinessTest {
     }
 
     @Test
+    void atualizarNaoDeveAlterarStatusNemHistorico() {
+        Item alugado = criarItem("I1", "Furadeira", "ALUGADO");
+        alugado.setHistorico(true);
+        business.cadastrar(alugado);
+
+        business.atualizar(criarItem("I1", "Furadeira Pro", "DISPONIVEL"));
+
+        Item salvo = business.buscar("I1");
+        assertEquals("Furadeira Pro", salvo.getNome());
+        assertEquals("ALUGADO", salvo.getStatus());
+        assertTrue(salvo.hasHistorico());
+    }
+
+    @Test
+    void atualizarDeveRejeitarCatEValoresInvalidos() {
+        business.cadastrar(criarItem("I1", "Furadeira", "DISPONIVEL"));
+
+        Item categoriaInvalida = new Item("I1", "Furadeira", BigDecimal.TEN, BigDecimal.TEN, "DISPONIVEL",
+                new Categoria("C99", "Inexistente"), fornecedor);
+        assertThrows(BusinessException.class, () -> business.atualizar(categoriaInvalida));
+
+        Item taxaInvalida = new Item("I1", "Furadeira", BigDecimal.ZERO, BigDecimal.TEN, "DISPONIVEL", categoria, fornecedor);
+        assertThrows(BusinessException.class, () -> business.atualizar(taxaInvalida));
+    }
+
+    @Test
     void naoDeveAtualizarItemInvalidoOuInexistente() {
         assertThrows(BusinessException.class, () -> business.atualizar(null));
         assertThrows(BusinessException.class, () -> business.atualizar(criarItem("  ", "Furadeira", "DISPONIVEL")));

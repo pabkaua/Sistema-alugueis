@@ -96,8 +96,40 @@ public class ItemBusiness implements IItemBusiness {
     public void atualizar(Item item){
         if (item == null || item.getId() == null || item.getId().isBlank()){
             throw new BusinessException("Item inválido!");
+        } else if (item.getNome() == null || item.getNome().isBlank()){
+            throw new BusinessException("Nome do item inválido!");
+        } else if (item.getTaxaDiaria() != null && item.getTaxaDiaria().signum() <= 0){
+            throw new BusinessException("Taxa diária inválida!");
+        } else if (item.getValorReposicao() != null && item.getValorReposicao().signum() <= 0){
+            throw new BusinessException("Valor de reposição inválido!");
         }
-        if (!repo.atualizar(item)){
+
+        Item existente = buscar(item.getId());
+
+        if (item.getCategoria() != null && item.getCategoria().getId() != null){
+            Categoria categoria = catRepo.buscar(item.getCategoria().getId());
+            if (categoria == null){
+                throw new BusinessException("Categoria não cadastrada: " + item.getCategoria().getNome());
+            }
+            existente.setCategoria(categoria);
+        }
+        if (item.getFornecedor() != null && item.getFornecedor().getId() != null){
+            Fornecedor fornecedor = fornRepo.buscar(item.getFornecedor().getId());
+            if (fornecedor == null){
+                throw new BusinessException("Fornecedor não cadastrado: " + item.getFornecedor().getNome());
+            }
+            existente.setFornecedor(fornecedor);
+        }
+
+        existente.setNome(item.getNome());
+        if (item.getTaxaDiaria() != null){
+            existente.setTaxaDiaria(item.getTaxaDiaria());
+        }
+        if (item.getValorReposicao() != null){
+            existente.setValorReposicao(item.getValorReposicao());
+        }
+
+        if (!repo.atualizar(existente)){
             throw new BusinessException("Não foi possível atualizar!");
         }
     }

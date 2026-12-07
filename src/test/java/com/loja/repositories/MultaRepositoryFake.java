@@ -64,11 +64,4 @@ public class MultaRepositoryFake implements IMultaRepository {
     public boolean deletar(String id) {
         return multas.remove(id) != null;
     }
-
-    @Override public void carregarDados() {
-        // vazio de propósito: memória falsa
-    }
-    @Override public void salvarDados() {
-        // vazio de propósito: memória falsa
-    }
 }
