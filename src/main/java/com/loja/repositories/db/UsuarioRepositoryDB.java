@@ -1,10 +1,11 @@
-package com.loja.repositories;
+package com.loja.repositories.db;
 
 import com.loja.exceptions.PersistenciaException;
 import com.loja.model.Administrador;
 import com.loja.model.Cliente;
 import com.loja.model.Funcionario;
 import com.loja.model.Usuario;
+import com.loja.repositories.JPAUtil;
 import com.loja.repositories.interfaces.IUsuarioRepository;
 import jakarta.persistence.EntityManager;
 

@@ -1,9 +1,10 @@
-package com.loja.repositories;
+package com.loja.repositories.db;
 
 import com.loja.exceptions.PersistenciaException;
 import com.loja.model.Cliente;
 import com.loja.model.ContratoAluguel;
 import com.loja.model.Multa;
+import com.loja.repositories.JPAUtil;
 import com.loja.repositories.interfaces.IMultaRepository;
 import jakarta.persistence.EntityManager;
 

@@ -1,4 +1,4 @@
-package com.loja.repositories;
+package com.loja.repositories.csv;
 
 import com.loja.exceptions.PersistenciaException;
 import com.loja.model.Administrador;

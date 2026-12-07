@@ -1,6 +1,7 @@
 package com.loja.repositories;
 
 import com.loja.model.Fornecedor;
+import com.loja.repositories.csv.FornecedorPersistenciaCSV;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

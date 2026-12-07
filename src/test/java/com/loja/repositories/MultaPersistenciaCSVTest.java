@@ -3,6 +3,7 @@ package com.loja.repositories;
 import com.loja.model.Cliente;
 import com.loja.model.ContratoAluguel;
 import com.loja.model.Multa;
+import com.loja.repositories.csv.MultaPersistenciaCSV;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

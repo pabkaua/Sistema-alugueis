@@ -3,6 +3,7 @@ package com.loja.repositories;
 import com.loja.model.Categoria;
 import com.loja.model.Fornecedor;
 import com.loja.model.Item;
+import com.loja.repositories.csv.ItemPersistenciaCSV;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

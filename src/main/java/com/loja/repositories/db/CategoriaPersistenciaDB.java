@@ -1,7 +1,8 @@
-package com.loja.repositories;
+package com.loja.repositories.db;
 
 import com.loja.exceptions.PersistenciaException;
 import com.loja.model.Categoria;
+import com.loja.repositories.JPAUtil;
 import com.loja.repositories.interfaces.ICategoriaRepository;
 import jakarta.persistence.EntityManager;
 

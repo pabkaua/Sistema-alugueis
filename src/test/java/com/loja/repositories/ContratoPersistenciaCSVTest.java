@@ -3,6 +3,7 @@ package com.loja.repositories;
 import com.loja.model.Cliente;
 import com.loja.model.ContratoAluguel;
 import com.loja.model.Item;
+import com.loja.repositories.csv.ContratoPersistenciaCSV;
 import org.junit.jupiter.api.*;
 
 import java.io.IOException;
