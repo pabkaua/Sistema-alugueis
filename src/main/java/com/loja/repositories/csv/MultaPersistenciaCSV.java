@@ -66,11 +66,19 @@ public class MultaPersistenciaCSV implements IMultaRepository {
 
     @Override
     public Map<String, Multa> listar(Cliente cliente) {
+        return listarPorCliente(cliente.getId());
+    }
+
+    @Override
+    public Map<String, Multa> listarPorCliente(String clienteId) {
         return this.multas.entrySet().stream()
-                .filter(valorfiltrado -> valorfiltrado.getValue().getContrato() != null 
-                        && valorfiltrado.getValue().getContrato().getCliente() != null 
-                        && valorfiltrado.getValue().getContrato().getCliente().getId().equals(cliente.getId()))
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+                .filter(entry -> entry.getValue().getContrato() != null
+                        && entry.getValue().getContrato().getCliente() != null
+                        && clienteId.equals(
+                        entry.getValue().getContrato().getCliente().getId()))
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        Map.Entry::getValue));
     }
 
     @Override

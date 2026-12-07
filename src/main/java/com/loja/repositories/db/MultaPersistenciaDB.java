@@ -77,6 +77,20 @@ public class MultaPersistenciaDB implements IMultaRepository {
     }
 
     @Override
+    public Map<String, Multa> listarPorCliente(String clienteId) {
+        return consultar(em -> {
+            List<Multa> multas = em.createQuery(
+                            "SELECT m FROM Multa m WHERE m.contrato.cliente.id = :clienteId",
+                            Multa.class
+                    )
+                    .setParameter("clienteId", clienteId)
+                    .getResultList();
+
+            return paraMapa(multas);
+        });
+    }
+
+    @Override
     public Map<String, Multa> listar(String status) {
         return consultar(entityManager -> {
             List<Multa> multas = entityManager

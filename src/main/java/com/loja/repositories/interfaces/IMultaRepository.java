@@ -12,6 +12,7 @@ public interface IMultaRepository {
     public Map<String, Multa> listar();
     public Map<String, Multa> listar(Cliente cliente);
     public Map<String, Multa> listar(String status);
+    public Map<String, Multa> listarPorCliente(String clienteId);
 
     public boolean atualizar(Multa multa);
     public boolean deletar(String id);
