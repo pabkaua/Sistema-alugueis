@@ -1,9 +1,10 @@
-package com.loja.repositories;
+package com.loja.repositories.db;
 
 import com.loja.exceptions.PersistenciaException;
 import com.loja.model.Categoria;
 import com.loja.model.Fornecedor;
 import com.loja.model.Item;
+import com.loja.repositories.JPAUtil;
 import com.loja.repositories.interfaces.IItemRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
@@ -124,16 +125,6 @@ public class ItemPersistenciaDB implements IItemRepository {
             em.remove(existente);
             return true;
         }, "Houve um erro ao deletar o item no banco de dados");
-    }
-
-    @Override
-    public void carregarDados() {
-        // sai da interface quando os PersistenciaCSV forem apagados
-    }
-
-    @Override
-    public void salvarDados() {
-        // sai da interface quando os PersistenciaCSV forem apagados
     }
 
     private void vincularReferencias(EntityManager em, Item item) {

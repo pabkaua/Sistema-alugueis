@@ -137,16 +137,6 @@ public class MultaPersistenciaDB implements IMultaRepository {
         });
     }
 
-    @Override
-    public void carregarDados() {
-
-    }
-
-    @Override
-    public void salvarDados() {
-
-    }
-
     private <T> T consultar(Function<EntityManager, T> operacao) {
         EntityManager entityManager = JPAUtil.getEntityManager();
 

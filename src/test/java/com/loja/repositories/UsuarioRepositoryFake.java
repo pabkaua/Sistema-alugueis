@@ -56,11 +56,4 @@ public class UsuarioRepositoryFake implements IUsuarioRepository {
     public boolean deletar(String id) {
         return usuarios.remove(id) != null;
     }
-
-    @Override public void carregarDados() {
-        // vazio de propósito: memória falsa
-    }
-    @Override public void salvarDados() {
-        // vazio de propósito: memória falsa
-    }
 }

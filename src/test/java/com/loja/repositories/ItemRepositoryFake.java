@@ -61,11 +61,4 @@ public class ItemRepositoryFake implements IItemRepository {
     public boolean deletar(String id) {
         return itens.remove(id) != null;
     }
-
-    @Override public void carregarDados() {
-        // vazio de propósito: memória falsa
-    }
-    @Override public void salvarDados() {
-        // vazio de propósito: memória falsa
-    }
 }

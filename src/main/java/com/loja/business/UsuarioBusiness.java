@@ -114,12 +114,4 @@ public class UsuarioBusiness implements IUsuarioBusiness {
         }
         return usuario;
     }
-
-    public void salvarDados(){
-        try {
-            this.usuarioRepository.salvarDados();
-        } catch (PersistenciaException e) {
-            throw new BusinessException("Erro ao salvar dados" + e.getMessage());
-        }
-    }
 }

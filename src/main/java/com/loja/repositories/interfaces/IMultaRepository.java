@@ -6,17 +6,14 @@ import java.util.Map;
 
 public interface IMultaRepository {
 
-    public void salvar(Multa multa);
-    public Multa buscar(String id);
-    
-    public Map<String, Multa> listar();
-    public Map<String, Multa> listar(Cliente cliente);
-    public Map<String, Multa> listar(String status);
-    public Map<String, Multa> listarPorCliente(String clienteId);
+    void salvar(Multa multa);
+    Multa buscar(String id);
 
-    public boolean atualizar(Multa multa);
-    public boolean deletar(String id);
+    Map<String, Multa> listar();
+    Map<String, Multa> listar(Cliente cliente);
+    Map<String, Multa> listar(String status);
+    Map<String, Multa> listarPorCliente(String clienteId);
 
-    public void carregarDados();
-    public void salvarDados();
+    boolean atualizar(Multa multa);
+    boolean deletar(String id);
 }

@@ -181,8 +181,4 @@ public class MultaBusiness implements IMultaBusiness {
                     "Não foi possível deletar: Multa não encontrada com o ID: " + id);
         }
     }
-
-    public void salvarDados() {
-        this.multaRepository.salvarDados();
-    }
 }

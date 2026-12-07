@@ -13,7 +13,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.Map;
-import java.util.UUID;
 import java.time.ZoneId;
 
 public class ContratoBusiness implements IContratoBusiness {
@@ -52,7 +51,7 @@ public class ContratoBusiness implements IContratoBusiness {
         item.setStatus("ALUGADO");
 
         ContratoAluguel contrato = new ContratoAluguel(
-                UUID.randomUUID().toString(),
+                null,
                 cliente,
                 item,
                 dataRetirada,
@@ -62,12 +61,9 @@ public class ContratoBusiness implements IContratoBusiness {
                 STATUS_ATIVO
         );
 
-        itemBusiness.atualizar(item);
-
         cliente.setHistorico(true);
-        usuarioBusiness.atualizar(cliente);
 
-        repo.salvar(contrato);
+        repo.registrarAluguel(contrato);
         return contrato;
     }
 
@@ -90,11 +86,11 @@ public class ContratoBusiness implements IContratoBusiness {
         contrato.setStatus("ENCERRADO");
 
         // libera o item de volta para disponível
-        Item item = contrato.getItem();
-        item.setStatus("DISPONIVEL");
-        itemBusiness.atualizar(item);
+        contrato.getItem().setStatus("DISPONIVEL");
 
-        repo.atualizar(contrato);
+        if (!repo.registrarDevolucao(contrato)) {
+            throw new BusinessException("Contrato não encontrado.");
+        }
         return contrato;
     }
 
@@ -120,9 +116,5 @@ public class ContratoBusiness implements IContratoBusiness {
     @Override
     public void atualizar(ContratoAluguel contrato) {
         repo.atualizar(contrato);
-    }
-
-    public void salvarDados(){
-        this.repo.salvarDados();
     }
 }
