@@ -1,3 +1,4 @@
+
 package com.loja.business;
 
 import com.loja.exceptions.BusinessException;
@@ -6,6 +7,7 @@ import com.loja.model.Cliente;
 import com.loja.model.Funcionario;
 import com.loja.model.Usuario;
 import com.loja.repositories.UsuarioRepositoryFake;
+import com.loja.util.UsuarioTestHelper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -154,10 +156,12 @@ class UsuarioBusinessTest {
         business.cadastrar(original);
 
         Cliente dadosNovos = new Cliente("João Novo", "novo@email.com", "456");
-        dadosNovos.setId(original.getId());
+        UsuarioTestHelper.atribuirId(dadosNovos, original.getId());
+
         business.atualizar(dadosNovos);
 
         Usuario atualizado = repositorio.buscar(original.getId());
+
         assertEquals("João Novo", atualizado.getNome());
         assertEquals("novo@email.com", atualizado.getLogin());
         assertEquals("456", atualizado.getSenha());
@@ -171,13 +175,16 @@ class UsuarioBusinessTest {
         business.cadastrar(original);
 
         Cliente dadosNovos = new Cliente("João", "joao@email.com", "123");
-        dadosNovos.setId(original.getId());
+        UsuarioTestHelper.atribuirId(dadosNovos, original.getId());
+
         dadosNovos.setAtivo(false);
         dadosNovos.setInadimplente(true);
         dadosNovos.setHistorico(true);
+
         business.atualizar(dadosNovos);
 
         Cliente atualizado = (Cliente) repositorio.buscar(original.getId());
+
         assertFalse(atualizado.isAtivo());
         assertTrue(atualizado.isInadimplente());
         assertTrue(atualizado.hasHistorico());
@@ -186,17 +193,24 @@ class UsuarioBusinessTest {
     @Test
     @DisplayName("atualizar: deve copiar cargo, historico e ativo de Funcionario")
     void atualizar_deveCopiarAtributosDeFuncionario() {
-        Funcionario original = new Funcionario("Ana", "ana@email.com", "123", "Atendente");
+        Funcionario original = new Funcionario(
+                "Ana", "ana@email.com", "123", "Atendente");
+
         original.setAtivo(true);
         business.cadastrar(original);
 
-        Funcionario dadosNovos = new Funcionario("Ana", "ana@email.com", "123", "Gerente");
-        dadosNovos.setId(original.getId());
+        Funcionario dadosNovos = new Funcionario(
+                "Ana", "ana@email.com", "123", "Gerente");
+
+        UsuarioTestHelper.atribuirId(dadosNovos, original.getId());
+
         dadosNovos.setAtivo(false);
         dadosNovos.setHistorico(true);
+
         business.atualizar(dadosNovos);
 
         Funcionario atualizado = (Funcionario) repositorio.buscar(original.getId());
+
         assertEquals("Gerente", atualizado.getCargo());
         assertTrue(atualizado.hasHistorico());
         assertFalse(atualizado.isAtivo());
@@ -205,16 +219,22 @@ class UsuarioBusinessTest {
     @Test
     @DisplayName("atualizar: deve copiar nivelAcesso, departamento e ativo de Administrador")
     void atualizar_deveCopiarAtributosDeAdministrador() {
-        Administrador original = new Administrador("Carlos", "carlos@email.com", "123", 1, "TI");
+        Administrador original = new Administrador(
+                "Carlos", "carlos@email.com", "123", 1, "TI");
+
         original.setAtivo(true);
         business.cadastrar(original);
 
-        Administrador dadosNovos = new Administrador("Carlos", "carlos@email.com", "123", 3, "Diretoria");
-        dadosNovos.setId(original.getId());
+        Administrador dadosNovos = new Administrador(
+                "Carlos", "carlos@email.com", "123", 3, "Diretoria");
+
+        UsuarioTestHelper.atribuirId(dadosNovos, original.getId());
         dadosNovos.setAtivo(false);
+
         business.atualizar(dadosNovos);
 
         Administrador atualizado = (Administrador) repositorio.buscar(original.getId());
+
         assertEquals(3, atualizado.getNivelAcesso());
         assertEquals("Diretoria", atualizado.getDepartamento());
         assertFalse(atualizado.isAtivo());
@@ -225,13 +245,16 @@ class UsuarioBusinessTest {
     void atualizar_deveLancarExcecao_quandoLoginPertenceAOutroUsuario() {
         Cliente joao = new Cliente("João", "joao@email.com", "123");
         Cliente maria = new Cliente("Maria", "maria@email.com", "456");
+
         business.cadastrar(joao);
         business.cadastrar(maria);
 
         Cliente dadosConflitantes = new Cliente("Maria", "JOAO@EMAIL.COM", "456");
-        dadosConflitantes.setId(maria.getId());
+        UsuarioTestHelper.atribuirId(dadosConflitantes, maria.getId());
 
-        assertThrows(BusinessException.class, () -> business.atualizar(dadosConflitantes));
+        assertThrows(BusinessException.class,
+                () -> business.atualizar(dadosConflitantes));
+
         assertEquals("maria@email.com", repositorio.buscar(maria.getId()).getLogin());
     }
 
@@ -239,9 +262,10 @@ class UsuarioBusinessTest {
     @DisplayName("atualizar: deve lançar exceção quando usuário não existe")
     void atualizar_deveLancarExcecao_quandoUsuarioNaoExiste() {
         Cliente cliente = new Cliente("X", "x@x.com", "x");
-        cliente.setId("99");
+        UsuarioTestHelper.atribuirId(cliente, "99");
 
-        assertThrows(RuntimeException.class, () -> business.atualizar(cliente));
+        assertThrows(RuntimeException.class,
+                () -> business.atualizar(cliente));
     }
 
     @Test
@@ -284,6 +308,7 @@ class UsuarioBusinessTest {
         Cliente c1 = new Cliente("João", "joao@email.com", "123");
         Cliente c2 = new Cliente("Maria", "maria@email.com", "456");
         Administrador adm = new Administrador("Carlos", "carlos@email.com", "abc", 1, "TI");
+
         business.cadastrar(c1);
         business.cadastrar(c2);
         business.cadastrar(adm);
@@ -300,6 +325,7 @@ class UsuarioBusinessTest {
     @DisplayName("listarPorPerfil: deve retornar apenas funcionários")
     void listarPorPerfil_deveRetornarApenasFuncionarios() {
         Funcionario func = new Funcionario("Ana", "ana@email.com", "123", "Caixa");
+
         business.cadastrar(func);
         business.cadastrar(new Cliente("João", "joao@email.com", "456"));
 
