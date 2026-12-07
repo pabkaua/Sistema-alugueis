@@ -1,121 +1,95 @@
 package com.loja.repositories.db;
 
-import com.loja.exceptions.PersistenciaException;
 import com.loja.model.Fornecedor;
-import com.loja.repositories.JPAUtil;
 import com.loja.repositories.interfaces.IFornecedorRepository;
-import jakarta.persistence.EntityManager;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-public class FornecedorPersistenciaDB implements IFornecedorRepository {
+public class FornecedorPersistenciaDB
+        extends RepositorioJPATemplate
+        implements IFornecedorRepository {
 
     @Override
     public void salvar(Fornecedor fornecedor) {
-        EntityManager em = JPAUtil.getEntityManager();
+        executarTransacao(em -> {
 
-        try {
             fornecedor.setId(fornecedor.getId().toUpperCase());
-            em.getTransaction().begin();
             em.persist(fornecedor);
-            em.getTransaction().commit();
-        } catch (Exception e) {
-            if (em.getTransaction().isActive()) {
-                em.getTransaction().rollback();
-            }
-            throw new PersistenciaException("Houve um erro ao salvar o fornecedor no banco de dados", e);
-        } finally {
-            em.close();
-        }
+
+            return null;
+
+        }, "Houve um erro ao salvar o fornecedor no banco de dados");
     }
 
     @Override
     public Fornecedor buscar(String id) {
-        EntityManager em = JPAUtil.getEntityManager();
-
-        try {
-            return em.find(Fornecedor.class, id.toUpperCase());
-        } catch (Exception e) {
-            throw new PersistenciaException("Não foi possível buscar o fornecedor no banco de dados", e);
-        } finally {
-            em.close();
-        }
+        return consultar(
+                em -> em.find(Fornecedor.class, id.toUpperCase()),
+                "Não foi possível buscar o fornecedor no banco de dados"
+        );
     }
 
     @Override
     public Map<String, Fornecedor> listar() {
-        EntityManager em = JPAUtil.getEntityManager();
+        return consultar(em -> {
 
-        try {
-            List<Fornecedor> lista = em.createQuery("select f from Fornecedor f order by f.nome", Fornecedor.class)
-                    .getResultList();
+            List<Fornecedor> lista = em.createQuery(
+                    "select f from Fornecedor f order by f.nome",
+                    Fornecedor.class
+            ).getResultList();
 
             Map<String, Fornecedor> fornecedores = new LinkedHashMap<>();
+
             for (Fornecedor fornecedor : lista) {
                 fornecedores.put(fornecedor.getId(), fornecedor);
             }
+
             return Collections.unmodifiableMap(fornecedores);
-        } catch (Exception e) {
-            throw new PersistenciaException("Não foi possível listar os fornecedores no banco de dados", e);
-        } finally {
-            em.close();
-        }
+
+        }, "Não foi possível listar os fornecedores no banco de dados");
     }
 
     @Override
     public boolean atualizar(Fornecedor fornecedor) {
-        EntityManager em = JPAUtil.getEntityManager();
+        return executarTransacao(em -> {
 
-        try {
             String id = fornecedor.getId().toUpperCase();
+
             Fornecedor registro = em.find(Fornecedor.class, id);
 
             if (registro == null) {
                 return false;
             }
 
-            em.getTransaction().begin();
             registro.setNome(fornecedor.getNome());
             registro.setCnpj(fornecedor.getCnpj());
             registro.setTelefone(fornecedor.getTelefone());
             registro.setHistorico(fornecedor.hasHistorico());
-            em.getTransaction().commit();
+
             return true;
-        } catch (Exception e) {
-            if (em.getTransaction().isActive()) {
-                em.getTransaction().rollback();
-            }
-            throw new PersistenciaException("Houve um erro ao atualizar o fornecedor no banco de dados", e);
-        } finally {
-            em.close();
-        }
+
+        }, "Houve um erro ao atualizar o fornecedor no banco de dados");
     }
 
     @Override
     public boolean deletar(String id) {
-        EntityManager em = JPAUtil.getEntityManager();
+        return executarTransacao(em -> {
 
-        try {
-            Fornecedor registro = em.find(Fornecedor.class, id.toUpperCase());
+            Fornecedor registro = em.find(
+                    Fornecedor.class, id.toUpperCase()
+            );
 
-            if (registro != null) {
-                em.getTransaction().begin();
-                em.remove(registro);
-                em.getTransaction().commit();
-                return true;
+            if (registro == null) {
+                return false;
             }
 
-            return false;
-        } catch (Exception e) {
-            if (em.getTransaction().isActive()) {
-                em.getTransaction().rollback();
-            }
-            throw new PersistenciaException("Houve um erro ao deletar o fornecedor no banco de dados", e);
-        } finally {
-            em.close();
-        }
+            em.remove(registro);
+
+            return true;
+
+        }, "Houve um erro ao deletar o fornecedor no banco de dados");
     }
 }
