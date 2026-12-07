@@ -23,6 +23,10 @@ public class MultaPersistenciaDB
 
     @Override
     public void salvar(Multa multa) {
+        if (multa == null) {
+            throw new IllegalArgumentException("Multa não pode ser nula.");
+        }
+
         if (multa.getId() == null) {
             multa.setId(UUID.randomUUID().toString().toUpperCase());
         }
@@ -110,6 +114,10 @@ public class MultaPersistenciaDB
 
     @Override
     public boolean atualizar(Multa multa) {
+        if (multa == null || multa.getId() == null) {
+            return false;
+        }
+
         return executarTransacao(em -> {
             Multa existente = em.find(
                     Multa.class, multa.getId()
@@ -119,8 +127,8 @@ public class MultaPersistenciaDB
                 return false;
             }
 
-            em.merge(multa);
-            return true;
+            Multa atualizada = em.merge(multa);
+            return atualizada != null;
         }, ERRO_GRAVACAO);
     }
 

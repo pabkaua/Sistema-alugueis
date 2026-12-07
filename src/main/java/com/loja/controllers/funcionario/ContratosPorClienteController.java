@@ -151,7 +151,7 @@ public class ContratosPorClienteController {
 
         // Se o cliente marcado saiu da lista filtrada, o ComboBox pode apagar o campo.
         // Devolve o que o usuário tinha digitado.
-        if (!editor.getText().equals(texto)) {
+        if (!texto.equals(editor.getText())) {
             editor.setText(texto);
             editor.positionCaret(texto.length());
         }
