@@ -251,4 +251,18 @@ class ContratoBusinessTest {
 
         assertEquals(1, business.listar().size());
     }
+
+    @Test
+    @DisplayName("registrarAluguel e listarPorCliente: ID de funcionário deve lançar BusinessException")
+    void clienteInformadoQueNaoECliente_deveLancarBusinessException() {
+        Funcionario funcionario = new Funcionario("Ana", "ana@email.com", "123", "Atendente");
+        usuarioRepo.salvar(funcionario);
+        String id = funcionario.getId();
+        LocalDate hoje = LocalDate.now();
+
+        assertThrows(com.loja.exceptions.BusinessException.class,
+                () -> business.registrarAluguel(id, "I1", hoje, hoje.plusDays(2)));
+        assertThrows(com.loja.exceptions.BusinessException.class,
+                () -> business.listarPorCliente(id));
+    }
 }

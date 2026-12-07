@@ -20,6 +20,15 @@ public class UsuarioBusiness implements IUsuarioBusiness {
 
     @Override
     public void cadastrar(Usuario usuario) {
+        if (usuario == null) {
+            throw new BusinessException("Usuário inválido!");
+        } else if (usuario.getNome() == null || usuario.getNome().isBlank()) {
+            throw new BusinessException("Nome do usuário inválido!");
+        } else if (usuario.getLogin() == null || usuario.getLogin().isBlank()) {
+            throw new BusinessException("Login do usuário inválido!");
+        } else if (usuario.getSenha() == null || usuario.getSenha().isBlank()) {
+            throw new BusinessException("Senha do usuário inválida!");
+        }
         if (usuarioRepository.buscarPorEmail(usuario.getLogin()) != null) {
             throw new BusinessException("Login já cadastrado: " + usuario.getLogin());
         }

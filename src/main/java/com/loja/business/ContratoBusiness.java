@@ -9,11 +9,11 @@ import com.loja.model.Cliente;
 import com.loja.model.ContratoAluguel;
 import com.loja.model.Item;
 import com.loja.model.Multa;
+import com.loja.model.Usuario;
 import com.loja.repositories.interfaces.IContratoRepository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.Collections;
 import java.util.Map;
 import java.time.ZoneId;
 
@@ -34,10 +34,7 @@ public class ContratoBusiness implements IContratoBusiness {
 
     @Override
     public ContratoAluguel registrarAluguel(String clienteId, String itemId, LocalDate dataRetirada, LocalDate dataPrevDevolucao) {
-        Cliente cliente = (Cliente) usuarioBusiness.buscarPorId(clienteId);
-        if (cliente == null) {
-            throw new BusinessException("Cliente não encontrado.");
-        }
+        Cliente cliente = buscarCliente(clienteId);
         if (cliente.isInadimplente()) {
             throw new BusinessException("Cliente inadimplente. Quite as multas pendentes para realizar um novo aluguel.");
         }
@@ -46,9 +43,6 @@ public class ContratoBusiness implements IContratoBusiness {
         }
 
         Item item = itemBusiness.buscar(itemId);
-        if (item == null) {
-            throw new BusinessException("Item não encontrado.");
-        }
         if (!item.getStatus().equalsIgnoreCase("DISPONIVEL")) {
             throw new BusinessException("Item indisponível para aluguel. Status atual: " + item.getStatus());
         }
@@ -110,11 +104,15 @@ public class ContratoBusiness implements IContratoBusiness {
 
     @Override
     public Map<String, ContratoAluguel> listarPorCliente(String clienteId) {
-        Cliente cliente = (Cliente) usuarioBusiness.buscarPorId(clienteId);
-        if (cliente == null) {
-            return Collections.emptyMap();
+        return repo.listar(buscarCliente(clienteId));
+    }
+
+    private Cliente buscarCliente(String clienteId) {
+        Usuario usuario = usuarioBusiness.buscarPorId(clienteId);
+        if (!(usuario instanceof Cliente cliente)) {
+            throw new BusinessException("O usuário informado não é um cliente.");
         }
-        return repo.listar(cliente);
+        return cliente;
     }
 
     @Override

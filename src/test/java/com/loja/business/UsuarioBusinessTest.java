@@ -344,4 +344,13 @@ class UsuarioBusinessTest {
 
         assertTrue(admins.isEmpty());
     }
+
+    @Test
+    @DisplayName("cadastrar: deve recusar usuário nulo e nome, login ou senha vazios")
+    void cadastrar_deveRecusarDadosInvalidos() {
+        assertThrows(BusinessException.class, () -> business.cadastrar(null));
+        assertThrows(BusinessException.class, () -> business.cadastrar(new Cliente(" ", "a@email.com", "123")));
+        assertThrows(BusinessException.class, () -> business.cadastrar(new Cliente("Ana", null, "123")));
+        assertThrows(BusinessException.class, () -> business.cadastrar(new Cliente("Ana", "a@email.com", "")));
+    }
 }
