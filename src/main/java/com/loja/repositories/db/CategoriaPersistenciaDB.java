@@ -1,112 +1,117 @@
 package com.loja.repositories.db;
 
-import com.loja.exceptions.PersistenciaException;
 import com.loja.model.Categoria;
-import com.loja.repositories.JPAUtil;
 import com.loja.repositories.interfaces.ICategoriaRepository;
-import jakarta.persistence.EntityManager;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 
-// persiste as categorias no banco (MariaDB via JPA/Hibernate), usando o JPAUtil do projeto
-public class CategoriaPersistenciaDB implements ICategoriaRepository {
+public class CategoriaPersistenciaDB
+        extends RepositorioJPATemplate
+        implements ICategoriaRepository {
 
-    // insere ou atualiza a categoria, sempre com o id em maiúsculo (mesma regra do CSV)
+    private static final String ERRO_CONSULTA =
+            "Erro ao consultar categorias no banco ->";
+
+    private static final String ERRO_GRAVACAO =
+            "Erro ao gravar categorias no banco ->";
+
+    // Insere ou atualiza a categoria, sempre com o id em maiúsculo
     @Override
     public void salvar(Categoria categoria) {
         Categoria copia = copiar(categoria);
-        executar(entityManager -> entityManager.merge(copia));
+
+        executarTransacao(
+                em -> em.merge(copia),
+                ERRO_GRAVACAO
+        );
     }
 
-    // procura pelo id (ignora maiúsculas/minúsculas), retorna null caso não encontrar
+    // Procura pelo id, retornando null caso não encontre
     @Override
     public Categoria buscar(String id) {
         String chave = id.toUpperCase();
-        return consultar(entityManager -> entityManager.find(Categoria.class, chave));
+
+        return consultar(
+                em -> em.find(Categoria.class, chave),
+                ERRO_CONSULTA
+        );
     }
 
-    // retorna todas as categorias indexadas pelo id, ordenadas pelo nome
+    // Retorna todas as categorias ordenadas pelo nome
     @Override
     public Map<String, Categoria> listar() {
-        return consultar(entityManager -> {
-            List<Categoria> categorias = entityManager
-                    .createQuery("SELECT c FROM Categoria c ORDER BY c.nome", Categoria.class)
+        return consultar(em -> {
+
+            List<Categoria> categorias = em
+                    .createQuery(
+                            "SELECT c FROM Categoria c ORDER BY c.nome",
+                            Categoria.class
+                    )
                     .getResultList();
 
             Map<String, Categoria> mapa = new LinkedHashMap<>();
+
             for (Categoria categoria : categorias) {
                 mapa.put(categoria.getId(), categoria);
             }
+
             return Collections.unmodifiableMap(mapa);
-        });
+
+        }, ERRO_CONSULTA);
     }
 
-    // altera nome e histórico de uma categoria existente; retorna false se ela não existir
+    // Altera nome e histórico de uma categoria existente
     @Override
     public boolean atualizar(Categoria categoria) {
         String chave = categoria.getId().toUpperCase();
-        return executar(entityManager -> {
-            Categoria existente = entityManager.find(Categoria.class, chave);
+
+        return executarTransacao(em -> {
+
+            Categoria existente = em.find(Categoria.class, chave);
+
             if (existente == null) {
                 return false;
             }
+
             existente.setNome(categoria.getNome());
             existente.setHistorico(categoria.hasHistorico());
+
             return true;
-        });
+
+        }, ERRO_GRAVACAO);
     }
 
-    // remove a categoria pelo id; retorna false se ela não existir
+    // Remove a categoria pelo id
     @Override
     public boolean deletar(String id) {
         String chave = id.toUpperCase();
-        return executar(entityManager -> {
-            Categoria existente = entityManager.find(Categoria.class, chave);
+
+        return executarTransacao(em -> {
+
+            Categoria existente = em.find(Categoria.class, chave);
+
             if (existente == null) {
                 return false;
             }
-            entityManager.remove(existente);
+
+            em.remove(existente);
+
             return true;
-        });
-    }
 
-    // executa uma leitura sem transação
-    private <T> T consultar(Function<EntityManager, T> operacao) {
-        EntityManager entityManager = JPAUtil.getEntityManager();
-        try {
-            return operacao.apply(entityManager);
-        } catch (RuntimeException e) {
-            throw new PersistenciaException("Erro ao consultar categorias no banco ->", e);
-        } finally {
-            entityManager.close();
-        }
-    }
-
-    // executa uma operação dentro de transação, com rollback em caso de erro
-    private <T> T executar(Function<EntityManager, T> operacao) {
-        EntityManager entityManager = JPAUtil.getEntityManager();
-        try {
-            entityManager.getTransaction().begin();
-            T resultado = operacao.apply(entityManager);
-            entityManager.getTransaction().commit();
-            return resultado;
-        } catch (RuntimeException e) {
-            if (entityManager.getTransaction().isActive()) {
-                entityManager.getTransaction().rollback();
-            }
-            throw new PersistenciaException("Erro ao gravar categorias no banco ->", e);
-        } finally {
-            entityManager.close();
-        }
+        }, ERRO_GRAVACAO);
     }
 
     private Categoria copiar(Categoria original) {
-        Categoria copia = new Categoria(original.getId().toUpperCase(), original.getNome());
+        Categoria copia = new Categoria(
+                original.getId().toUpperCase(),
+                original.getNome()
+        );
+
         copia.setHistorico(original.hasHistorico());
+
         return copia;
     }
 }
