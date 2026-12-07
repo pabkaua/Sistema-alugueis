@@ -50,6 +50,14 @@ public class ItemBusiness implements IItemBusiness {
             i.setStatus("DISPONIVEL");
         }
         repo.salvar(i);
+
+        Categoria cat = catRepo.buscar(i.getCategoria().getId());
+        cat.setHistorico(true);
+        catRepo.atualizar(cat);
+
+        Fornecedor forn = fornRepo.buscar(i.getFornecedor().getId());
+        forn.setHistorico(true);
+        fornRepo.atualizar(forn);
     }
 
     public Item buscar(String id){
@@ -132,6 +140,14 @@ public class ItemBusiness implements IItemBusiness {
         if (!repo.atualizar(existente)){
             throw new BusinessException("Não foi possível atualizar!");
         }
+
+        Categoria cat = catRepo.buscar(existente.getCategoria().getId());
+        cat.setHistorico(true);
+        catRepo.atualizar(cat);
+
+        Fornecedor forn = fornRepo.buscar(existente.getFornecedor().getId());
+        forn.setHistorico(true);
+        fornRepo.atualizar(forn);
     }
 
     public void deletar(String id){

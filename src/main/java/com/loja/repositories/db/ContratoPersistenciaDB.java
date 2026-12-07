@@ -49,6 +49,7 @@ public class ContratoPersistenciaDB implements IContratoRepository {
 
             // as alterações abaixo entram no mesmo commit
             item.setStatus(contrato.getItem().getStatus());
+            item.setHistorico(contrato.getItem().hasHistorico());
             cliente.setHistorico(contrato.getCliente().hasHistorico());
             contrato.setItem(item);
             contrato.setCliente(cliente);

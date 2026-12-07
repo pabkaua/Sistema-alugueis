@@ -94,7 +94,9 @@ class UsuarioBusinessTest {
     @Test
     @DisplayName("autenticar: deve retornar usuário quando credenciais corretas")
     void autenticar_deveRetornarUsuario_quandoCredenciaisCorretas() {
-        business.cadastrar(new Cliente("João", "joao@email.com", "senha123"));
+        Cliente cliente = new Cliente("João", "joao@email.com", "senha123");
+        cliente.setAtivo(true);
+        business.cadastrar(cliente);
 
         Usuario resultado = business.autenticar("joao@email.com", "senha123");
 
@@ -119,9 +121,23 @@ class UsuarioBusinessTest {
     }
 
     @Test
+    @DisplayName("inativo: deve lançar exceção quando usuário não ativo")
+    void autenticar_deveLancarExcecao_quandoInativo() {
+        assertThrows(RuntimeException.class,
+                () -> {
+                    Cliente usuario = new Cliente("Teste", "teste@email.com", "123");
+                    business.cadastrar(usuario);
+                    business.autenticar(usuario.getLogin(), usuario.getSenha());
+                });
+    }
+
+    @Test
     @DisplayName("autenticar: deve ser case-insensitive no email")
     void autenticar_deveFuncionar_comEmailEmCaseDiferente() {
-        business.cadastrar(new Cliente("João", "joao@email.com", "123"));
+        Cliente cliente = new Cliente("João", "joao@email.com", "123");
+        cliente.setAtivo(true);
+
+        business.cadastrar(cliente);
 
         Usuario resultado = business.autenticar("JOAO@EMAIL.COM", "123");
 
