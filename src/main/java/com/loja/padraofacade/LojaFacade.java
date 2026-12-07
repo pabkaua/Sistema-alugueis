@@ -33,7 +33,7 @@ public class LojaFacade implements ILojaFacade{
 
         // camada de persistência
         IUsuarioRepository usuarioR = new UsuarioRepositoryDB();
-        IItemRepository itemR = new ItemPersistenciaCSV("dados/itens.csv");
+        IItemRepository itemR = new ItemPersistenciaDB();
         ICategoriaRepository categoriaR = new CategoriaPersistenciaDB();
         IFornecedorRepository fornecedorR = new FornecedorPersistenciaDB();
         IContratoRepository contratoR = new ContratoPersistenciaCSV("dados/contratos.csv");
@@ -382,14 +382,6 @@ public class LojaFacade implements ILojaFacade{
      * ========================================================================= */
 
     public void resolverDependencias() {
-        for (Item item : itemBusiness.listar().values()) {
-            Categoria categoria = categoriaBusiness.buscar(item.getCategoria().getId());
-            Fornecedor fornecedor = fornecedorBusiness.buscar(item.getFornecedor().getId());
-            item.setCategoria(categoria);
-            item.setFornecedor(fornecedor);
-            itemBusiness.atualizar(item);
-        }
-
         for (ContratoAluguel contrato : contratoBusiness.listar().values()) {
             try {
                 Cliente cliente = (Cliente) usuarioBusiness.buscarPorId(contrato.getCliente().getId());
