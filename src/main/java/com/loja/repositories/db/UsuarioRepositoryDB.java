@@ -120,10 +120,8 @@ public class UsuarioRepositoryDB
                 return false;
             }
 
-            em.merge(usuario);
-
-            return true;
-
+            Usuario usuarioGerenciado = em.merge(usuario);
+            return usuarioGerenciado != null;
         }, "Erro ao atualizar usuário no banco de dados.");
     }
 
