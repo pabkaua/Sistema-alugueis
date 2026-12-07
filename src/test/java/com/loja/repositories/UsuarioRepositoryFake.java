@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import com.loja.util.UsuarioTestHelper;
 
 public class UsuarioRepositoryFake implements IUsuarioRepository {
     private Map<String, Usuario> usuarios = new HashMap<>();
@@ -15,7 +16,7 @@ public class UsuarioRepositoryFake implements IUsuarioRepository {
     @Override
     public void salvar(Usuario usuario) {
         if (usuario.getId() == null || usuario.getId().isBlank()) {
-            usuario.setId(UUID.randomUUID().toString());
+            UsuarioTestHelper.atribuirId(usuario, UUID.randomUUID().toString());
         }
         usuarios.put(usuario.getId(), usuario);
     }

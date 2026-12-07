@@ -1,3 +1,4 @@
+
 package com.loja.business;
 
 import com.loja.exceptions.BusinessException;
@@ -8,7 +9,6 @@ import com.loja.repositories.CategoriaRepositoryFake;
 import com.loja.repositories.FornecedorRepositoryFake;
 import com.loja.repositories.ItemRepositoryFake;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -36,12 +36,17 @@ class ItemBusinessTest {
         categoria = new Categoria("C1", "Ferramentas");
         categoriaRepo.salvar(categoria);
 
-        fornecedor = new Fornecedor("F1", "Bosch", "12345678000199", "87999999999");
+        fornecedor = new Fornecedor(
+                "F1", "Bosch", "12345678000199", "87999999999");
         fornecedorRepo.salvar(fornecedor);
     }
 
     private Item criarItem(String id, String nome, String status) {
-        return new Item(id, nome, new BigDecimal("25.00"), new BigDecimal("250.00"), status, categoria, fornecedor);
+        return new Item(
+                id, nome,
+                new BigDecimal("25.00"),
+                new BigDecimal("250.00"),
+                status, categoria, fornecedor);
     }
 
     @Test
@@ -70,41 +75,74 @@ class ItemBusinessTest {
 
     @Test
     void naoDeveCadastrarItemComDadosInvalidosOuDuplicados() {
-        assertThrows(BusinessException.class, () -> business.cadastrar(null));
-        assertThrows(BusinessException.class, () -> business.cadastrar(criarItem("  ", "Furadeira", "DISPONIVEL")));
-        assertThrows(BusinessException.class, () -> business.cadastrar(criarItem("I1", "  ", "DISPONIVEL")));
+        assertThrows(BusinessException.class,
+                () -> business.cadastrar(null));
 
-        Item semCat = new Item("I1", "Furadeira", BigDecimal.TEN, BigDecimal.TEN, "DISPONIVEL", null, fornecedor);
-        assertThrows(BusinessException.class, () -> business.cadastrar(semCat));
+        Item idInvalido = criarItem("  ", "Furadeira", "DISPONIVEL");
+        assertThrows(BusinessException.class,
+                () -> business.cadastrar(idInvalido));
 
-        Item catInexistente = new Item("I1", "Furadeira", BigDecimal.TEN, BigDecimal.TEN, "DISPONIVEL",
+        Item nomeInvalido = criarItem("I1", "  ", "DISPONIVEL");
+        assertThrows(BusinessException.class,
+                () -> business.cadastrar(nomeInvalido));
+
+        Item semCat = new Item(
+                "I1", "Furadeira", BigDecimal.TEN, BigDecimal.TEN,
+                "DISPONIVEL", null, fornecedor);
+
+        assertThrows(BusinessException.class,
+                () -> business.cadastrar(semCat));
+
+        Item catInexistente = new Item(
+                "I1", "Furadeira", BigDecimal.TEN, BigDecimal.TEN,
+                "DISPONIVEL",
                 new Categoria("C99", "Inexistente"), fornecedor);
-        assertThrows(BusinessException.class, () -> business.cadastrar(catInexistente));
 
-        Item fornInexistente = new Item("I1", "Furadeira", BigDecimal.TEN, BigDecimal.TEN, "DISPONIVEL",
-                categoria, new Fornecedor("F99", "Inexistente", "000", "000"));
-        assertThrows(BusinessException.class, () -> business.cadastrar(fornInexistente));
+        assertThrows(BusinessException.class,
+                () -> business.cadastrar(catInexistente));
+
+        Item fornInexistente = new Item(
+                "I1", "Furadeira", BigDecimal.TEN, BigDecimal.TEN,
+                "DISPONIVEL", categoria,
+                new Fornecedor("F99", "Inexistente", "000", "000"));
+
+        assertThrows(BusinessException.class,
+                () -> business.cadastrar(fornInexistente));
 
         business.cadastrar(criarItem("I1", "Furadeira", "DISPONIVEL"));
-        assertThrows(BusinessException.class, () -> business.cadastrar(criarItem("I1", "Outra", "DISPONIVEL")));
+
+        Item duplicado = criarItem("I1", "Outra", "DISPONIVEL");
+
+        assertThrows(BusinessException.class,
+                () -> business.cadastrar(duplicado));
     }
 
     @Test
     void deveLancarExcecaoAoBuscarIdInvalidoOuInexistente() {
-        assertThrows(BusinessException.class, () -> business.buscar(null));
-        assertThrows(BusinessException.class, () -> business.buscar("  "));
-        assertThrows(BusinessException.class, () -> business.buscar("NAO_EXISTE"));
+        assertThrows(BusinessException.class,
+                () -> business.buscar(null));
+
+        assertThrows(BusinessException.class,
+                () -> business.buscar("  "));
+
+        assertThrows(BusinessException.class,
+                () -> business.buscar("NAO_EXISTE"));
     }
 
     @Test
     void deveListarPorStatusCategoriaEFornecedor() {
         Categoria outraCat = new Categoria("C2", "Escadas");
         categoriaRepo.salvar(outraCat);
-        Fornecedor outroForn = new Fornecedor("F2", "Makita", "98765432000100", "87988888888");
+
+        Fornecedor outroForn = new Fornecedor(
+                "F2", "Makita", "98765432000100", "87988888888");
         fornecedorRepo.salvar(outroForn);
 
         business.cadastrar(criarItem("I1", "Furadeira", "DISPONIVEL"));
-        business.cadastrar(new Item("I2", "Escada", BigDecimal.TEN, BigDecimal.TEN, "ALUGADO", outraCat, outroForn));
+
+        business.cadastrar(new Item(
+                "I2", "Escada", BigDecimal.TEN, BigDecimal.TEN,
+                "ALUGADO", outraCat, outroForn));
 
         assertEquals(2, business.listar().size());
 
@@ -140,6 +178,7 @@ class ItemBusinessTest {
         business.atualizar(criarItem("I1", "Furadeira Pro", "DISPONIVEL"));
 
         Item salvo = business.buscar("I1");
+
         assertEquals("Furadeira Pro", salvo.getNome());
         assertEquals("ALUGADO", salvo.getStatus());
         assertTrue(salvo.hasHistorico());
@@ -149,19 +188,36 @@ class ItemBusinessTest {
     void atualizarDeveRejeitarCatEValoresInvalidos() {
         business.cadastrar(criarItem("I1", "Furadeira", "DISPONIVEL"));
 
-        Item categoriaInvalida = new Item("I1", "Furadeira", BigDecimal.TEN, BigDecimal.TEN, "DISPONIVEL",
+        Item categoriaInvalida = new Item(
+                "I1", "Furadeira", BigDecimal.TEN, BigDecimal.TEN,
+                "DISPONIVEL",
                 new Categoria("C99", "Inexistente"), fornecedor);
-        assertThrows(BusinessException.class, () -> business.atualizar(categoriaInvalida));
 
-        Item taxaInvalida = new Item("I1", "Furadeira", BigDecimal.ZERO, BigDecimal.TEN, "DISPONIVEL", categoria, fornecedor);
-        assertThrows(BusinessException.class, () -> business.atualizar(taxaInvalida));
+        assertThrows(BusinessException.class,
+                () -> business.atualizar(categoriaInvalida));
+
+        Item taxaInvalida = new Item(
+                "I1", "Furadeira", BigDecimal.ZERO, BigDecimal.TEN,
+                "DISPONIVEL", categoria, fornecedor);
+
+        assertThrows(BusinessException.class,
+                () -> business.atualizar(taxaInvalida));
     }
 
     @Test
     void naoDeveAtualizarItemInvalidoOuInexistente() {
-        assertThrows(BusinessException.class, () -> business.atualizar(null));
-        assertThrows(BusinessException.class, () -> business.atualizar(criarItem("  ", "Furadeira", "DISPONIVEL")));
-        assertThrows(BusinessException.class, () -> business.atualizar(criarItem("I99", "Furadeira", "DISPONIVEL")));
+        assertThrows(BusinessException.class,
+                () -> business.atualizar(null));
+
+        Item idInvalido = criarItem("  ", "Furadeira", "DISPONIVEL");
+
+        assertThrows(BusinessException.class,
+                () -> business.atualizar(idInvalido));
+
+        Item inexistente = criarItem("I99", "Furadeira", "DISPONIVEL");
+
+        assertThrows(BusinessException.class,
+                () -> business.atualizar(inexistente));
     }
 
     @Test
@@ -170,19 +226,26 @@ class ItemBusinessTest {
 
         business.deletar("I1");
 
-        assertThrows(BusinessException.class, () -> business.buscar("I1"));
+        assertThrows(BusinessException.class,
+                () -> business.buscar("I1"));
     }
 
     @Test
     void naoDeveDeletarItemComHistoricoOuInexistente() {
-        assertThrows(BusinessException.class, () -> business.deletar(null));
-        assertThrows(BusinessException.class, () -> business.deletar("  "));
-        assertThrows(BusinessException.class, () -> business.deletar("I99"));
+        assertThrows(BusinessException.class,
+                () -> business.deletar(null));
+
+        assertThrows(BusinessException.class,
+                () -> business.deletar("  "));
+
+        assertThrows(BusinessException.class,
+                () -> business.deletar("I99"));
 
         Item comHistorico = criarItem("I1", "Furadeira", "DISPONIVEL");
         comHistorico.setHistorico(true);
         business.cadastrar(comHistorico);
 
-        assertThrows(BusinessException.class, () -> business.deletar("I1"));
+        assertThrows(BusinessException.class,
+                () -> business.deletar("I1"));
     }
 }
