@@ -165,8 +165,10 @@ class ContratoBusinessTest {
     @Test
     @DisplayName("processarDevolucao: com atraso deve enviar a multa para o repositório")
     void processarDevolucao_comAtraso_deveGravarMultaJuntoComDevolucao() {
+        // o business usa America/Sao_Paulo; o teste precisa usar o mesmo fuso
+        LocalDate hoje = LocalDate.now(java.time.ZoneId.of("America/Sao_Paulo"));
         ContratoAluguel contrato = business.registrarAluguel(clienteAdimplente.getId(), "I1",
-                LocalDate.now().minusDays(10), LocalDate.now().minusDays(3));
+                hoje.minusDays(10), hoje.minusDays(3));
 
         business.processarDevolucao(contrato.getId());
 
