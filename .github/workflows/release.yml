@@ -27,7 +27,7 @@ jobs:
           cache: maven
 
       - name: Build e testes do .jar
-        run: mvn -B clean package
+        run: mvn -B -Dmaven.wagon.http.retryHandler.count=5 -Dmaven.wagon.httpconnectionManager.ttlSeconds=25 clean package
 
       # Versionamento automatico
       - name: Gerar proxima versao
