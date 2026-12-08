@@ -1,6 +1,7 @@
 package com.loja.controllers.funcionario;
 
 import com.loja.controllers.Alerta;
+import com.loja.controllers.ExportacaoPdf;
 import com.loja.model.Cliente;
 import com.loja.model.ContratoAluguel;
 import com.loja.model.Item;
@@ -12,7 +13,9 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
@@ -39,6 +42,7 @@ public class ContratosPorClienteController {
     private boolean atualizandoFiltro = false;
 
     @FXML private ComboBox<Cliente> listaClientes;
+    @FXML private Button botaoExportar;
     @FXML private TableColumn<ContratoAluguel, String> colunaID;
     @FXML private TableColumn<ContratoAluguel, String> colunaItem;
     @FXML private TableColumn<ContratoAluguel, String> colunaValor;
@@ -75,6 +79,18 @@ public class ContratosPorClienteController {
     public void setDados(ILojaFacade facade) {
         this.facade = facade;
         carregarClientes();
+    }
+
+    @FXML
+    void exportarPdf(ActionEvent event) {
+        Cliente cliente = listaClientes.getValue();
+        if (cliente == null) {
+            Alerta.exibirAlertaAviso("Selecione um cliente para exportar os contratos.");
+            return;
+        }
+        ExportacaoPdf.salvar(botaoExportar.getScene().getWindow(), facade,
+                ExportacaoPdf.deTabela("Contratos por cliente", "Cliente: " + conversor.toString(cliente), tabela),
+                "contratos-" + cliente.getLogin());
     }
 
     // ---------------------------------------------------------------------

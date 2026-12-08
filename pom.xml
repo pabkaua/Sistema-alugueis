@@ -60,7 +60,14 @@
         <dependency>
           <groupId>org.mariadb.jdbc</groupId>
           <artifactId>mariadb-java-client</artifactId>
-          <version>3.5.1</version>
+          <version>3.5.11</version>
+        </dependency>
+
+        <!-- OpenPDF para exportar relatórios em PDF -->
+        <dependency>
+          <groupId>com.github.librepdf</groupId>
+          <artifactId>openpdf</artifactId>
+          <version>3.0.7</version>
         </dependency>
 
     </dependencies>

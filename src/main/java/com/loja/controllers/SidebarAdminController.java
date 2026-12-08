@@ -278,6 +278,7 @@ public class SidebarAdminController extends SidebarBaseController {
 
         } catch (IOException e) {
             Alerta.exibirAlertaErro("Erro de navegação", e.getMessage());
+            e.printStackTrace();
         }
     }
 }

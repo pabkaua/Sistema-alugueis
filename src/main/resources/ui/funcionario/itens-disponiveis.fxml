@@ -26,6 +26,7 @@
                 <ComboBox fx:id="listaColuna" prefHeight="44.0" prefWidth="180.0" promptText="COLUNA" />
                 <TextField fx:id="campoBusca" prefHeight="44.0" promptText="Digite o valor que deseja buscar na coluna especificada..." HBox.hgrow="ALWAYS" />
                 <Button fx:id="botaoBuscar" mnemonicParsing="false" onAction="#buscar" prefHeight="44.0" prefWidth="120.0" style="-fx-background-color: #3b0764; -fx-background-radius: 8; -fx-cursor: hand; -fx-font-weight: bold;" text="Buscar" textFill="WHITE" />
+                <Button fx:id="botaoExportar" mnemonicParsing="false" onAction="#exportarPdf" prefHeight="44.0" prefWidth="160.0" style="-fx-background-color: #3b0764; -fx-background-radius: 8; -fx-cursor: hand; -fx-font-weight: bold;" text="Exportar PDF" textFill="WHITE" />
             </children>
         </HBox>
         <TableView fx:id="tabela" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="150.0" minWidth="0.0" VBox.vgrow="ALWAYS">

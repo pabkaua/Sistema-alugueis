@@ -24,6 +24,7 @@
                 <DatePicker fx:id="dataInicial" prefHeight="44.0" prefWidth="280.0" promptText="Data inicial" />
                 <DatePicker fx:id="dataFinal" prefHeight="44.0" prefWidth="280.0" promptText="Data final" />
                 <Button fx:id="botaoGerar" mnemonicParsing="false" onAction="#gerar" prefHeight="44.0" prefWidth="180.0" style="-fx-background-color: #3b0764; -fx-background-radius: 8; -fx-cursor: hand; -fx-font-weight: bold;" text="Gerar relatório" textFill="WHITE" />
+                <Button disable="true" fx:id="botaoExportar" mnemonicParsing="false" onAction="#exportarPdf" prefHeight="44.0" prefWidth="160.0" style="-fx-background-color: #3b0764; -fx-background-radius: 8; -fx-cursor: hand; -fx-font-weight: bold;" text="Exportar PDF" textFill="WHITE" />
             </children>
         </HBox>
         <TextArea fx:id="areaRelatorio" editable="false" maxWidth="1.7976931348623157E308" style="-fx-control-inner-background: #181721; -fx-text-fill: white;" VBox.vgrow="ALWAYS" />
