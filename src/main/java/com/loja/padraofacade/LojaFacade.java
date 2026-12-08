@@ -1,7 +1,6 @@
 package com.loja.padraofacade;
 
 import com.loja.business.*;
-import com.loja.exceptions.BusinessException;
 import com.loja.padraofacade.interfaces.ILojaFacade;
 import com.loja.business.interfaces.*;
 import com.loja.model.*;
@@ -13,14 +12,11 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Map;
 
-//Logger
-import java.util.logging.Logger;
 
 
 public class LojaFacade implements ILojaFacade{
 
     private static final ZoneId ZONA_PADRAO = ZoneId.of("America/Sao_Paulo");
-    private static final Logger LOGGER = Logger.getLogger(LojaFacade.class.getName());
 
     private final IUsuarioBusiness usuarioBusiness;
     private final IItemBusiness itemBusiness;
@@ -54,7 +50,6 @@ public class LojaFacade implements ILojaFacade{
         this.contratoBusiness = contratoB;
         this.multaBusiness = multaB;
         garantirAdminInicial();
-        resolverDependencias();
     }
 
     private void garantirAdminInicial() {
@@ -371,30 +366,5 @@ public class LojaFacade implements ILojaFacade{
     public void deletarMulta(String id) {
         if (id == null || id.trim().isEmpty()) throw new IllegalArgumentException("ID inválido para deleção de multa.");
         multaBusiness.deletarMulta(id);
-    }
-
-    /* =========================================================================
-     * 8. GERAIS
-     * ========================================================================= */
-
-    public void resolverDependencias() {
-        for (ContratoAluguel contrato : contratoBusiness.listar().values()) {
-            try {
-                Cliente cliente = (Cliente) usuarioBusiness.buscarPorId(contrato.getCliente().getId());
-                Item item = itemBusiness.buscar(contrato.getItem().getId());
-                contrato.setCliente(cliente);
-                contrato.setItem(item);
-                contratoBusiness.atualizar(contrato);
-            } catch (BusinessException e) {
-                LOGGER.warning("Não foi possível resolver dependências do contrato "
-                        + contrato.getId() + ": " + e.getMessage());
-            }
-        }
-
-        for (Multa multa : multaBusiness.listar().values()) {
-            ContratoAluguel contrato = contratoBusiness.buscar(multa.getContrato().getId());
-            multa.setContrato(contrato);
-            multaBusiness.atualizar(multa);
-        }
     }
 }
