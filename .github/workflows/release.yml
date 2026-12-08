@@ -39,8 +39,7 @@ jobs:
 
       - name: Renomear jar com a versao
         run: |
-          JAR_FILE=$(find target -maxdepth 1 -name "*.jar" ! -name "*.original" | head -n 1)
-          cp "$JAR_FILE" app-${{ steps.tag.outputs.new_tag }}.jar
+          cp target/app.jar app-${{ steps.tag.outputs.new_tag }}.jar
 
       # imagem docker
 
