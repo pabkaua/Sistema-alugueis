@@ -62,20 +62,27 @@ class OpenPdfExportadorTest {
     @Test
     void rejeitaArgumentosNulos() {
         RelatorioPdf relatorio = new RelatorioPdf("T", null, List.of("A"), List.of(), null);
+        Path destino = pasta.resolve("a.pdf");
 
-        assertThrows(IllegalArgumentException.class, () -> exportador.exportar(null, pasta.resolve("a.pdf")));
+        assertThrows(IllegalArgumentException.class, () -> exportador.exportar(null, destino));
         assertThrows(IllegalArgumentException.class, () -> exportador.exportar(relatorio, null));
     }
 
     @Test
     void modeloRejeitaLinhaComTamanhoDiferenteDasColunas() {
-        assertThrows(IllegalArgumentException.class, () ->
-                new RelatorioPdf("T", null, List.of("A", "B"), List.of(List.of("so-uma")), null));
+        List<String> colunas = List.of("A", "B");
+        List<List<String>> linhas = List.of(List.of("so-uma"));
+
+        assertThrows(IllegalArgumentException.class, () -> new RelatorioPdf("T", null, colunas, linhas, null));
     }
 
     @Test
     void modeloExigeTituloEColunas() {
-        assertThrows(IllegalArgumentException.class, () -> new RelatorioPdf(" ", null, List.of("A"), List.of(), null));
-        assertThrows(IllegalArgumentException.class, () -> new RelatorioPdf("T", null, List.of(), List.of(), null));
+        List<String> colunas = List.of("A");
+        List<String> semColunas = List.of();
+        List<List<String>> semLinhas = List.of();
+
+        assertThrows(IllegalArgumentException.class, () -> new RelatorioPdf(" ", null, colunas, semLinhas, null));
+        assertThrows(IllegalArgumentException.class, () -> new RelatorioPdf("T", null, semColunas, semLinhas, null));
     }
 }
