@@ -4,6 +4,7 @@ import com.loja.controllers.Alerta;
 import com.loja.controllers.LoginController;
 import com.loja.padraofacade.LojaFacade;
 import com.loja.padraofacade.interfaces.ILojaFacade;
+import com.loja.repositories.JPAUtil;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -49,13 +50,6 @@ public class Aplicacao extends Application {
 
     @Override
     public void stop() {
-        try {
-            if (facade != null) {
-                facade.salvarTudo();
-            }
-            super.stop();
-        } catch (Exception e) {
-            Alerta.exibirAlertaErro("ERRO GRAVE", "Erro ao salvar dados no encerramento: " + e.getMessage());
-        }
+        JPAUtil.close();
     }
 }

@@ -213,6 +213,27 @@ class FornecedorBusinessTest {
     }
 
     @Test
+    void naoDeveAtualizarFornecedorComNomeInvalido() {
+        Fornecedor fornecedor =
+                criarFornecedor("1", "Fornecedor A");
+
+        repository.salvar(fornecedor);
+
+        Fornecedor atualizado =
+                criarFornecedor("1", " ");
+
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> business.atualizar(atualizado)
+        );
+
+        assertEquals(
+                "Nome do fornecedor inválido!",
+                exception.getMessage()
+        );
+    }
+
+    @Test
     void naoDeveDeletarFornecedorInexistente() {
         RuntimeException exception = assertThrows(
                 RuntimeException.class,
@@ -221,6 +242,114 @@ class FornecedorBusinessTest {
 
         assertEquals(
                 "Fornecedor não encontrado: 10",
+                exception.getMessage()
+        );
+    }
+
+    @Test
+    void deveDeletarFornecedor() {
+        Fornecedor fornecedor =
+                criarFornecedor("1", "Fornecedor A");
+
+        repository.salvar(fornecedor);
+
+        business.deletar("1");
+
+        assertNull(repository.buscar("1"));
+    }
+
+    @Test
+    void naoDeveDeletarFornecedorComHistorico() {
+        Fornecedor fornecedor =
+                criarFornecedor("1", "Fornecedor A");
+        fornecedor.setHistorico(true);
+
+        repository.salvar(fornecedor);
+
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> business.deletar("1")
+        );
+
+        assertEquals(
+                "O fornecedor não pode ser excluído, tem histórico",
+                exception.getMessage()
+        );
+        assertNotNull(repository.buscar("1"));
+    }
+
+    @Test
+    void naoDeveCadastrarFornecedorComIdNulo() {
+        Fornecedor fornecedor = criarFornecedor(null, "Fornecedor A");
+
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> business.cadastrar(fornecedor)
+        );
+
+        assertEquals(
+                "Não foi possível cadastrar o fornecedor: Falha no ID",
+                exception.getMessage()
+        );
+    }
+
+    @Test
+    void naoDeveDeletarFornecedorComIdEmBranco() {
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> business.deletar(" ")
+        );
+
+        assertEquals(
+                "Fornecedor não encontrado:  ",
+                exception.getMessage()
+        );
+    }
+
+    @Test
+    void naoDeveAtualizarFornecedorComIdInvalido() {
+        Fornecedor fornecedor = criarFornecedor(" ", "Fornecedor A");
+
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> business.atualizar(fornecedor)
+        );
+
+        assertEquals(
+                "Id do fornecedor inválido",
+                exception.getMessage()
+        );
+    }
+
+    @Test
+    void naoDeveAtualizarFornecedorComNomeRepetido() {
+        repository.salvar(criarFornecedor("1", "Fornecedor A"));
+        repository.salvar(criarFornecedor("2", "Fornecedor B"));
+
+        Fornecedor atualizado =
+                criarFornecedor("2", "Fornecedor A");
+
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> business.atualizar(atualizado)
+        );
+
+        assertEquals(
+                "Já existe um fornecedor com o nome: Fornecedor A",
+                exception.getMessage()
+        );
+        assertEquals("Fornecedor B", repository.buscar("2").getNome());
+    }
+
+    @Test
+    void naoDeveBuscarComIdEmBranco() {
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> business.buscar(" ")
+        );
+
+        assertEquals(
+                "Id do fornecedor inválido",
                 exception.getMessage()
         );
     }

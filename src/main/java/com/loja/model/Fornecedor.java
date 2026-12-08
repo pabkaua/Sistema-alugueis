@@ -1,10 +1,24 @@
 package com.loja.model;
 
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "fornecedor")
 public class Fornecedor {
+    @Id
+    @Column(name = "id", length = 50)
     private String id;
+
+    @Column(name = "nome", nullable = false)
     private String nome;
+
+    @Column(name = "cnpj")
     private String cnpj;
+
+    @Column(name = "telefone")
     private String telefone;
+
+    @Column(name = "historico", nullable = false)
     private boolean historico;
 
     public Fornecedor(String id, String nome, String cnpj, String telefone) {

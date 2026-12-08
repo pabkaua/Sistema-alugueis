@@ -87,7 +87,7 @@ public class GerenciarItensController {
             javafx.fxml.FXMLLoader loader = new javafx.fxml.FXMLLoader(url);
             javafx.scene.Node tela = loader.load();
 
-            CriarItemController controller = loader.getController();
+            CriarEditarItemController controller = loader.getController();
             controller.setContexto(this.facade, this.conteudoPai);
             this.conteudoPai.getChildren().setAll(tela);
         } catch (IOException e){
@@ -119,7 +119,7 @@ public class GerenciarItensController {
             javafx.fxml.FXMLLoader loader = new javafx.fxml.FXMLLoader(url);
             javafx.scene.Node tela = loader.load();
 
-            EditarItemController controller = loader.getController();
+            CriarEditarItemController controller = loader.getController();
             controller.setContexto(this.facade, this.conteudoPai, itemSelecionado);
             this.conteudoPai.getChildren().setAll(tela);
         } catch (IOException e){

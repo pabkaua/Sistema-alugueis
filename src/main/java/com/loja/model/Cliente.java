@@ -1,17 +1,23 @@
 package com.loja.model;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 
+@Entity
+@Table(name = "cliente")
 public class Cliente extends Usuario {
 
     private boolean inadimplente;
     private boolean historico;
 
-    public Cliente(String id, String nome, String login, String senha) {
-        super(id,nome, login, senha);
-        this.inadimplente = false;
-        this.historico = false;
-    }
+
     public Cliente(){
         super();
+    }
+
+    public Cliente(String nome, String login, String senha) {
+        super(nome, login, senha);
+        this.inadimplente = false;
+        this.historico = false;
     }
 
     @Override

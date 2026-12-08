@@ -6,13 +6,18 @@ import com.loja.repositories.interfaces.IUsuarioRepository;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Collectors;
+import com.loja.util.UsuarioTestHelper;
 
 public class UsuarioRepositoryFake implements IUsuarioRepository {
     private Map<String, Usuario> usuarios = new HashMap<>();
 
     @Override
     public void salvar(Usuario usuario) {
+        if (usuario.getId() == null || usuario.getId().isBlank()) {
+            UsuarioTestHelper.atribuirId(usuario, UUID.randomUUID().toString());
+        }
         usuarios.put(usuario.getId(), usuario);
     }
 
@@ -51,12 +56,5 @@ public class UsuarioRepositoryFake implements IUsuarioRepository {
     @Override
     public boolean deletar(String id) {
         return usuarios.remove(id) != null;
-    }
-
-    @Override public void carregarDados() {
-        // vazio de propósito: memória falsa
-    }
-    @Override public void salvarDados() {
-        // vazio de propósito: memória falsa
     }
 }

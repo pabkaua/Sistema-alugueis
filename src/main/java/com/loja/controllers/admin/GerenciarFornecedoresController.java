@@ -3,8 +3,6 @@ package com.loja.controllers.admin;
 import com.loja.controllers.Alerta;
 import com.loja.model.Fornecedor;
 import com.loja.padraofacade.interfaces.ILojaFacade;
-import javafx.beans.property.ObjectProperty;
-import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
@@ -12,7 +10,6 @@ import javafx.collections.transformation.SortedList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
@@ -27,7 +24,6 @@ public class GerenciarFornecedoresController {
     @FXML private Button botaoEditar;
     @FXML private Button botaoExcluir;
     @FXML private TextField campoBusca;
-    @FXML private TableColumn<Fornecedor, Void> colunaSelecionar;
     @FXML private TableColumn<Fornecedor, String> colunaID;
     @FXML private TableColumn<Fornecedor, String> colunaNome;
     @FXML private TableColumn<Fornecedor, String> colunaCNPJ;
@@ -40,8 +36,6 @@ public class GerenciarFornecedoresController {
     private final ObservableList<Fornecedor> dados = FXCollections.observableArrayList();
     private FilteredList<Fornecedor> filtrados;
 
-    private final ObjectProperty<Fornecedor> selecionado = new SimpleObjectProperty<>();
-
     public void setFacade(ILojaFacade facade) {
         this.facade = facade;
         if (tabela != null) {
@@ -52,7 +46,7 @@ public class GerenciarFornecedoresController {
     @FXML
     public void initialize() {
         configurarColunas();
-        configurarColunaSelecionar();
+        configurarSelecao();
         configurarBusca();
         configurarBotoesDeAcao();
         recarregarTabela();
@@ -68,37 +62,11 @@ public class GerenciarFornecedoresController {
         SortedList<Fornecedor> ordenados = new SortedList<>(filtrados);
         ordenados.comparatorProperty().bind(tabela.comparatorProperty());
         tabela.setItems(ordenados);
-        tabela.setPlaceholder(new Label("Não há conteúdo na tabela"));
+        tabela.setPlaceholder(new Label("Nenhum fornecedor encontrado."));
     }
 
-    private void configurarColunaSelecionar() {
-        colunaSelecionar.setSortable(false);
-        colunaSelecionar.setCellFactory(coluna -> new TableCell<>() {
-            private final CheckBox checkBox = new CheckBox();
-
-            {
-                setAlignment(Pos.CENTER);
-                checkBox.setOnAction(e -> {
-                    Fornecedor fornecedor = getTableRow().getItem();
-                    selecionado.set(checkBox.isSelected() ? fornecedor : null);
-                });
-            }
-
-            @Override
-            protected void updateItem(Void item, boolean empty) {
-                super.updateItem(item, empty);
-                Fornecedor fornecedor = getTableRow() == null ? null : getTableRow().getItem();
-                if (empty || fornecedor == null) {
-                    setGraphic(null);
-                } else {
-                    checkBox.setSelected(fornecedor == selecionado.get());
-                    setGraphic(checkBox);
-                }
-            }
-        });
-
-        // Desmarca o anterior quando outro é marcado
-        selecionado.addListener((obs, anterior, novo) -> tabela.refresh());
+    private void configurarSelecao() {
+        tabela.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
     }
 
     private void configurarBusca() {
@@ -111,15 +79,8 @@ public class GerenciarFornecedoresController {
     }
 
     private void configurarBotoesDeAcao() {
-        botaoEditar.setOnAction(this::editar);
-        botaoExcluir.setOnAction(this::excluir);
-
-        var mostrar = selecionado.isNotNull();
-
-        botaoEditar.visibleProperty().bind(mostrar);
-        botaoEditar.managedProperty().bind(mostrar);
-        botaoExcluir.visibleProperty().bind(mostrar);
-        botaoExcluir.managedProperty().bind(mostrar);
+        botaoEditar.disableProperty().bind(tabela.getSelectionModel().selectedItemProperty().isNull());
+        botaoExcluir.disableProperty().bind(tabela.getSelectionModel().selectedItemProperty().isNull());
     }
 
     private void aplicarFiltro() {
@@ -128,6 +89,7 @@ public class GerenciarFornecedoresController {
 
         filtrados.setPredicate(f -> {
             if (texto.isEmpty()) return true;
+
             return switch (coluna) {
                 case "ID" -> contem(f.getId(), texto);
                 case "Nome" -> contem(f.getNome(), texto);
@@ -150,22 +112,22 @@ public class GerenciarFornecedoresController {
 
     @FXML
     void novoFornecedor(ActionEvent event) {
-        selecionado.set(null);
+        tabela.getSelectionModel().clearSelection();
         abrirFormulario(null);
     }
 
     @FXML
     void editar(ActionEvent event) {
-        Fornecedor fornecedor = selecionado.get();
+        Fornecedor fornecedor = tabela.getSelectionModel().getSelectedItem();
         if (fornecedor == null) return;
 
         abrirFormulario(fornecedor);
-        selecionado.set(null);
+        tabela.getSelectionModel().clearSelection();
     }
 
     @FXML
     void excluir(ActionEvent event) {
-        Fornecedor fornecedor = selecionado.get();
+        Fornecedor fornecedor = tabela.getSelectionModel().getSelectedItem();
         if (fornecedor == null) return;
 
         boolean confirmou = Alerta.confirmar("Excluir fornecedor",
@@ -181,12 +143,13 @@ public class GerenciarFornecedoresController {
             }
         }
 
-        selecionado.set(null);
+        tabela.getSelectionModel().clearSelection();
     }
 
     private void abrirFormulario(Fornecedor fornecedor) {
         try {
             java.net.URL url = getClass().getResource("/ui/admin/formFornecedor-admin.fxml");
+
             if (url == null) {
                 Alerta.exibirAlertaErro("Erro ao abrir formulário",
                         "Arquivo não encontrado: /ui/admin/formFornecedor-admin.fxml");

@@ -1,20 +1,24 @@
 package com.loja.model;
+import jakarta.persistence.*;
+import jakarta.persistence.Table;
 
+@Entity
+@Table(name = "administrador")
 public class Administrador extends Usuario {
 
     private int nivelAcesso;
     private String departamento;
 
-    public Administrador(String id, String nome, String login, String senha, int nivelAcesso, String departamento) {
-        super(id, nome, login, senha);
+    public Administrador(){}
+
+    public Administrador(String nome, String login, String senha, int nivelAcesso, String departamento) {
+        super(nome, login, senha);
         this.nivelAcesso = nivelAcesso;
         this.departamento = departamento;
     }
 
-    public Administrador(String id, String nome, String login, String senha) {
-        super(id, nome, login, senha);
-        this.nivelAcesso = 1;
-        this.departamento = "Geral";
+    public Administrador(String nome, String login, String senha) {
+        this(nome, login, senha, 1, "Geral");
     }
 
     @Override

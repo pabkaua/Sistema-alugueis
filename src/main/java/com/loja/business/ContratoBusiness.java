@@ -2,18 +2,19 @@ package com.loja.business;
 
 import com.loja.business.interfaces.IContratoBusiness;
 import com.loja.business.interfaces.IItemBusiness;
+import com.loja.business.interfaces.IMultaBusiness;
 import com.loja.business.interfaces.IUsuarioBusiness;
 import com.loja.exceptions.BusinessException;
 import com.loja.model.Cliente;
 import com.loja.model.ContratoAluguel;
 import com.loja.model.Item;
+import com.loja.model.Multa;
+import com.loja.model.Usuario;
 import com.loja.repositories.interfaces.IContratoRepository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.Collections;
 import java.util.Map;
-import java.util.UUID;
 import java.time.ZoneId;
 
 public class ContratoBusiness implements IContratoBusiness {
@@ -22,27 +23,26 @@ public class ContratoBusiness implements IContratoBusiness {
     private final IContratoRepository repo;
     private final IItemBusiness itemBusiness;
     private final IUsuarioBusiness usuarioBusiness;
+    private final IMultaBusiness multaBusiness;
 
-    public ContratoBusiness(IContratoRepository repo, IItemBusiness itemBusiness, IUsuarioBusiness usuarioBusiness) {
+    public ContratoBusiness(IContratoRepository repo, IItemBusiness itemBusiness, IUsuarioBusiness usuarioBusiness, IMultaBusiness multaBusiness) {
         this.repo = repo;
         this.itemBusiness = itemBusiness;
         this.usuarioBusiness = usuarioBusiness;
+        this.multaBusiness = multaBusiness;
     }
 
     @Override
     public ContratoAluguel registrarAluguel(String clienteId, String itemId, LocalDate dataRetirada, LocalDate dataPrevDevolucao) {
-        Cliente cliente = (Cliente) usuarioBusiness.buscarPorId(clienteId);
-        if (cliente == null) {
-            throw new BusinessException("Cliente não encontrado.");
-        }
+        Cliente cliente = buscarCliente(clienteId);
         if (cliente.isInadimplente()) {
             throw new BusinessException("Cliente inadimplente. Quite as multas pendentes para realizar um novo aluguel.");
         }
+        if (multaBusiness.possuiMultaPendente(clienteId)) {
+            throw new BusinessException("Cliente Inadimplente. Quite as multas pendentes para realizar um novo aluguel.");
+        }
 
         Item item = itemBusiness.buscar(itemId);
-        if (item == null) {
-            throw new BusinessException("Item não encontrado.");
-        }
         if (!item.getStatus().equalsIgnoreCase("DISPONIVEL")) {
             throw new BusinessException("Item indisponível para aluguel. Status atual: " + item.getStatus());
         }
@@ -52,7 +52,7 @@ public class ContratoBusiness implements IContratoBusiness {
         item.setStatus("ALUGADO");
 
         ContratoAluguel contrato = new ContratoAluguel(
-                UUID.randomUUID().toString(),
+                null,
                 cliente,
                 item,
                 dataRetirada,
@@ -62,12 +62,10 @@ public class ContratoBusiness implements IContratoBusiness {
                 STATUS_ATIVO
         );
 
-        itemBusiness.atualizar(item);
-
         cliente.setHistorico(true);
-        usuarioBusiness.atualizar(cliente);
+        item.setHistorico(true);
 
-        repo.salvar(contrato);
+        repo.registrarAluguel(contrato);
         return contrato;
     }
 
@@ -90,11 +88,12 @@ public class ContratoBusiness implements IContratoBusiness {
         contrato.setStatus("ENCERRADO");
 
         // libera o item de volta para disponível
-        Item item = contrato.getItem();
-        item.setStatus("DISPONIVEL");
-        itemBusiness.atualizar(item);
+        contrato.getItem().setStatus("DISPONIVEL");
 
-        repo.atualizar(contrato);
+        Multa multa = multaBusiness.montarMulta(contrato);
+        if (!repo.registrarDevolucao(contrato, multa)) {
+            throw new BusinessException("Contrato não encontrado.");
+        }
         return contrato;
     }
 
@@ -105,11 +104,15 @@ public class ContratoBusiness implements IContratoBusiness {
 
     @Override
     public Map<String, ContratoAluguel> listarPorCliente(String clienteId) {
-        Cliente cliente = (Cliente) usuarioBusiness.buscarPorId(clienteId);
-        if (cliente == null) {
-            return Collections.emptyMap();
+        return repo.listar(buscarCliente(clienteId));
+    }
+
+    private Cliente buscarCliente(String clienteId) {
+        Usuario usuario = usuarioBusiness.buscarPorId(clienteId);
+        if (!(usuario instanceof Cliente cliente)) {
+            throw new BusinessException("O usuário informado não é um cliente.");
         }
-        return repo.listar(cliente);
+        return cliente;
     }
 
     @Override
@@ -120,9 +123,5 @@ public class ContratoBusiness implements IContratoBusiness {
     @Override
     public void atualizar(ContratoAluguel contrato) {
         repo.atualizar(contrato);
-    }
-
-    public void salvarDados(){
-        this.repo.salvarDados();
     }
 }

@@ -1,5 +1,6 @@
 package com.loja.business;
 
+import com.loja.exceptions.BusinessException;
 import com.loja.model.Categoria;
 import com.loja.repositories.CategoriaRepositoryFake;
 import org.junit.jupiter.api.BeforeEach;
@@ -259,5 +260,35 @@ class CategoriaBusinessTest {
         );
 
         assertNotNull(repository.buscar("1"));
+    }
+
+    @Test
+    void naoDeveCadastrarCategoriaComIdNuloOuVazio() {
+        assertThrows(BusinessException.class, () -> business.cadastrar(criarCategoria(null, "Eletrônicos")));
+        assertThrows(BusinessException.class, () -> business.cadastrar(criarCategoria(" ", "Eletrônicos")));
+    }
+
+    @Test
+    void naoDeveAtualizarCategoriaComNomeDeOutra() {
+        business.cadastrar(criarCategoria("1", "Eletrônicos"));
+        business.cadastrar(criarCategoria("2", "Roupas"));
+
+        assertThrows(BusinessException.class,
+                () -> business.atualizar(criarCategoria("2", "eletrônicos")));
+    }
+
+    @Test
+    void devePermitirAtualizarCategoriaMantendoOProprioNome() {
+        business.cadastrar(criarCategoria("1", "Eletrônicos"));
+
+        business.atualizar(criarCategoria("1", "ELETRÔNICOS"));
+
+        assertEquals("ELETRÔNICOS", repository.buscar("1").getNome());
+    }
+
+    @Test
+    void naoDeveAtualizarCategoriaComIdInvalido() {
+        assertThrows(BusinessException.class, () -> business.atualizar(criarCategoria(null, "Roupas")));
+        assertThrows(BusinessException.class, () -> business.atualizar(criarCategoria(" ", "Roupas")));
     }
 }

@@ -37,11 +37,19 @@ public class MultaRepositoryFake implements IMultaRepository {
 
     @Override
     public Map<String, Multa> listar(Cliente cliente) {
+        return listarPorCliente(cliente.getId());
+    }
+
+    @Override
+    public Map<String, Multa> listarPorCliente(String clienteId) {
         return multas.entrySet().stream()
-                .filter(entry -> entry.getValue().getContrato() != null 
-                        && entry.getValue().getContrato().getCliente() != null 
-                        && entry.getValue().getContrato().getCliente().getId().equals(cliente.getId()))
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+                .filter(entry -> entry.getValue().getContrato() != null
+                        && entry.getValue().getContrato().getCliente() != null
+                        && clienteId.equals(
+                        entry.getValue().getContrato().getCliente().getId()))
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        Map.Entry::getValue));
     }
 
     @Override
@@ -63,12 +71,5 @@ public class MultaRepositoryFake implements IMultaRepository {
     @Override
     public boolean deletar(String id) {
         return multas.remove(id) != null;
-    }
-
-    @Override public void carregarDados() {
-        // vazio de propósito: memória falsa
-    }
-    @Override public void salvarDados() {
-        // vazio de propósito: memória falsa
     }
 }
