@@ -1,5 +1,6 @@
 package com.loja.controllers.funcionario;
 
+import com.loja.controllers.ExportacaoPdf;
 import com.loja.model.Item;
 import com.loja.padraofacade.interfaces.ILojaFacade;
 import javafx.beans.property.SimpleStringProperty;
@@ -20,9 +21,11 @@ import java.util.Map;
 
 public class ItensDisponiveisController {
 
+    private ILojaFacade facade;
     private FilteredList<Item> listaItensFiltrada;
 
     @FXML private Button botaoBuscar;
+    @FXML private Button botaoExportar;
     @FXML private TextField campoBusca;
     @FXML private TableColumn<Item, String> colunaID;
     @FXML private TableColumn<Item, String> colunaItem;
@@ -52,6 +55,7 @@ public class ItensDisponiveisController {
     }
 
     public void setDados(ILojaFacade facade) {
+        this.facade = facade;
         Map<String, Item> mapItensBruta = facade.listarItensDisponiveis();
 
         ObservableList<Item> listaItensBruta;
@@ -65,6 +69,15 @@ public class ItensDisponiveisController {
         SortedList<Item> listaItensOrdenada = new SortedList<>(this.listaItensFiltrada);
         listaItensOrdenada.comparatorProperty().bind(tabela.comparatorProperty());
         tabela.setItems(listaItensOrdenada);
+    }
+
+    @FXML
+    void exportarPdf(ActionEvent event) {
+        String filtro = campoBusca.getText() == null || campoBusca.getText().isBlank()
+                ? "Sem filtro"
+                : "Filtro (" + listaColuna.getValue() + "): " + campoBusca.getText().trim();
+        ExportacaoPdf.salvar(botaoExportar.getScene().getWindow(), facade,
+                ExportacaoPdf.deTabela("Itens disponíveis", filtro, tabela), "itens-disponiveis");
     }
 
     @FXML

@@ -1,7 +1,9 @@
 package com.loja.padraofacade.interfaces;
 
 import com.loja.model.*;
+import com.loja.relatorio.RelatorioPdf;
 
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.Map;
 
@@ -9,6 +11,8 @@ public interface ILojaFacade {
     // relatorios
     public String gerarRelatorioItensAlugados();
     public String gerarRelatorioFaturamento(LocalDate inicio, LocalDate fim);
+    public RelatorioPdf montarRelatorioFaturamento(LocalDate inicio, LocalDate fim);
+    public void exportarPdf(RelatorioPdf relatorio, Path destino);
 
     // usuario
     public void cadastrarCliente(Cliente cliente);

@@ -1,5 +1,6 @@
 package com.loja.controllers.admin;
 
+import com.loja.controllers.ExportacaoPdf;
 import com.loja.model.ContratoAluguel;
 import com.loja.model.Item;
 import com.loja.padraofacade.interfaces.ILojaFacade;
@@ -23,10 +24,12 @@ import java.util.Map;
 
 public class RelatorioAlugueisAtivosController {
 
+    private ILojaFacade facade;
     private FilteredList<ContratoAluguel> listaContratosFiltrada;
     private final DateTimeFormatter formatador = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     @FXML private Button botaoBuscar;
+    @FXML private Button botaoExportar;
     @FXML private TextField campoBusca;
     @FXML private TableColumn<ContratoAluguel, String> colunaID;
     @FXML private TableColumn<ContratoAluguel, String> colunaCliente;
@@ -71,6 +74,7 @@ public class RelatorioAlugueisAtivosController {
     }
 
     public void setDados(ILojaFacade facade) {
+        this.facade = facade;
         Map<String, ContratoAluguel> mapContratosBruta = facade.listarContratosAtivos();
 
         ObservableList<ContratoAluguel> listaContratosBruta;
@@ -84,6 +88,15 @@ public class RelatorioAlugueisAtivosController {
         SortedList<ContratoAluguel> listaContratosOrdenada = new SortedList<>(this.listaContratosFiltrada);
         listaContratosOrdenada.comparatorProperty().bind(tabela.comparatorProperty());
         tabela.setItems(listaContratosOrdenada);
+    }
+
+    @FXML
+    void exportarPdf(ActionEvent event) {
+        String filtro = campoBusca.getText() == null || campoBusca.getText().isBlank()
+                ? "Sem filtro"
+                : "Filtro (" + listaColuna.getValue() + "): " + campoBusca.getText().trim();
+        ExportacaoPdf.salvar(botaoExportar.getScene().getWindow(), facade,
+                ExportacaoPdf.deTabela("Aluguéis ativos", filtro, tabela), "alugueis-ativos");
     }
 
     @FXML

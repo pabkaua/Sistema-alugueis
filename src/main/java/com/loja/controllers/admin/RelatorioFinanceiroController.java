@@ -1,6 +1,8 @@
 package com.loja.controllers.admin;
 
 import com.loja.controllers.Alerta;
+import com.loja.controllers.ExportacaoPdf;
+import com.loja.relatorio.RelatorioPdf;
 import com.loja.padraofacade.interfaces.ILojaFacade;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -18,10 +20,12 @@ public class RelatorioFinanceiroController {
 
     private ILojaFacade facade;
     private final DateTimeFormatter formatador = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private RelatorioPdf ultimoRelatorio;
 
     @FXML private DatePicker dataInicial;
     @FXML private DatePicker dataFinal;
     @FXML private Button botaoGerar;
+    @FXML private Button botaoExportar;
     @FXML private TextArea areaRelatorio;
 
     public void initialize() {
@@ -90,8 +94,22 @@ public class RelatorioFinanceiroController {
 
         try {
             areaRelatorio.setText(facade.gerarRelatorioFaturamento(inicio, fim));
+            // guarda o relatório exibido, para o PDF sempre bater com o que está na tela
+            ultimoRelatorio = facade.montarRelatorioFaturamento(inicio, fim);
+            botaoExportar.setDisable(false);
         } catch (RuntimeException e) {
+            ultimoRelatorio = null;
+            botaoExportar.setDisable(true);
             Alerta.exibirAlertaErro("Erro ao gerar relatório", e.getMessage());
         }
+    }
+
+    @FXML
+    void exportarPdf(ActionEvent event) {
+        if (ultimoRelatorio == null) {
+            Alerta.exibirAlertaAviso("Gere o relatório antes de exportar.");
+            return;
+        }
+        ExportacaoPdf.salvar(botaoExportar.getScene().getWindow(), facade, ultimoRelatorio, "relatorio-financeiro");
     }
 }

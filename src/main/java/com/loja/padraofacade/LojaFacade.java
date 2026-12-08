@@ -5,11 +5,18 @@ import com.loja.padraofacade.interfaces.ILojaFacade;
 import com.loja.business.interfaces.*;
 import com.loja.model.*;
 import com.loja.repositories.db.*;
+import com.loja.relatorio.ExportadorPdf;
+import com.loja.relatorio.OpenPdfExportador;
+import com.loja.relatorio.RelatorioPdf;
 import com.loja.repositories.interfaces.*;
 
 import java.math.BigDecimal;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 
@@ -24,6 +31,7 @@ public class LojaFacade implements ILojaFacade{
     private final IFornecedorBusiness fornecedorBusiness;
     private final IContratoBusiness contratoBusiness;
     private final IMultaBusiness multaBusiness;
+    private final ExportadorPdf exportadorPdf = new OpenPdfExportador();
 
     public LojaFacade(){
 
@@ -96,8 +104,13 @@ public class LojaFacade implements ILojaFacade{
         return relatorio.toString();
     }
 
-    @Override
-    public String gerarRelatorioFaturamento(LocalDate inicio, LocalDate fim) {
+    private record Faturamento(BigDecimal alugueis, BigDecimal multas) {
+        BigDecimal total() {
+            return alugueis.add(multas);
+        }
+    }
+
+    private Faturamento calcularFaturamento(LocalDate inicio, LocalDate fim) {
         if (inicio == null || fim == null || inicio.isAfter(fim)) {
             throw new IllegalArgumentException("Datas inválidas para geração de relatório de faturamento.");
         }
@@ -118,14 +131,45 @@ public class LojaFacade implements ILojaFacade{
                 .map(Multa::getValorTotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
+        return new Faturamento(totalAlugueis, totalMultas);
+    }
+
+    @Override
+    public String gerarRelatorioFaturamento(LocalDate inicio, LocalDate fim) {
+        Faturamento faturamento = calcularFaturamento(inicio, fim);
+
         StringBuilder relatorio = new StringBuilder();
         relatorio.append("=== RELATÓRIO DE FATURAMENTO ===\n");
         relatorio.append("Período: ").append(inicio).append(" a ").append(fim).append("\n\n");
-        relatorio.append(String.format("Receita com aluguéis : R$ %.2f%n", totalAlugueis));
-        relatorio.append(String.format("Receita com multas   : R$ %.2f%n", totalMultas));
-        relatorio.append(String.format("TOTAL                : R$ %.2f%n", totalAlugueis.add(totalMultas)));
+        relatorio.append(String.format("Receita com aluguéis : R$ %.2f%n", faturamento.alugueis()));
+        relatorio.append(String.format("Receita com multas   : R$ %.2f%n", faturamento.multas()));
+        relatorio.append(String.format("TOTAL                : R$ %.2f%n", faturamento.total()));
 
         return relatorio.toString();
+    }
+
+    @Override
+    public RelatorioPdf montarRelatorioFaturamento(LocalDate inicio, LocalDate fim) {
+        Faturamento faturamento = calcularFaturamento(inicio, fim);
+        DateTimeFormatter data = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+        return new RelatorioPdf(
+                "Relatório de faturamento",
+                "Período: " + inicio.format(data) + " a " + fim.format(data),
+                List.of("Descrição", "Valor"),
+                List.of(
+                        List.of("Receita com aluguéis", moeda(faturamento.alugueis())),
+                        List.of("Receita com multas", moeda(faturamento.multas()))),
+                "TOTAL: " + moeda(faturamento.total()));
+    }
+
+    @Override
+    public void exportarPdf(RelatorioPdf relatorio, Path destino) {
+        exportadorPdf.exportar(relatorio, destino);
+    }
+
+    private static String moeda(BigDecimal valor) {
+        return String.format(Locale.of("pt", "BR"), "R$ %.2f", valor);
     }
 
     /* =========================================================================
